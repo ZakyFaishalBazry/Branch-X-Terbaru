@@ -26,6 +26,7 @@ export const useCbmStore = defineStore('cbm', {
     products: loadState('cbm_products', INITIAL_PRODUCTS),
     satkers: loadState('cbm_satkers', INITIAL_SATKERS),
     vendors: loadState('cbm_vendors', INITIAL_VENDORS),
+    isLoadingVendors: false,
     businessAreas: loadState('cbm_business_areas', INITIAL_BUSINESS_AREAS),
     acquisitions: loadState('cbm_acquisitions', INITIAL_ACQUISITIONS),
     activities: loadState('cbm_activities', INITIAL_ACTIVITIES),
@@ -460,6 +461,49 @@ export const useCbmStore = defineStore('cbm', {
       this.vendors.unshift(newVendor)
       this.persist('cbm_vendors', this.vendors)
       this.addAuditLog(userName, 'CREATE_VENDOR', `Menambahkan vendor ${newVendor.namaVendor}`)
+    },
+    mapVendorFromApi(v) {
+      const instCode = (v.institution && v.institution.code) || v.institution_code || 'MABES_TNI'
+      const matraCodes = instCode === 'TNI_AL' ? ['TNI_AL'] : instCode === 'TNI_AU' ? ['TNI_AU'] : ['MABES_TNI']
+      return {
+        id: v.id,
+        namaVendor: v.nama_vendor,
+        institutionCode: instCode,
+        institutionName: (v.institution && v.institution.name) || v.institution_name || instCode,
+        satkerName: (v.satker && v.satker.nama_satker) || v.satker_name || '-',
+        levelVendor: v.level_vendor,
+        jenisBelanja: v.jenis_belanja,
+        existingBank: v.existing_bank,
+        potensiBisnis: v.potensi_bisnis,
+        estimasiDpkMiliar: Number(v.estimasi_dpk_miliar) || 0,
+        potensiPayroll: Number(v.potensi_payroll) || 0,
+        produkExisting: v.produk_existing,
+        picVendorNama: v.pic_vendor_nama,
+        picVendorKontak: v.pic_vendor_kontak,
+        picMandiriName: (v.picMandiri && v.picMandiri.name) || v.pic_mandiri_name || '-',
+        status: v.status_akuisisi,
+        kendala: v.kendala,
+        nextAction: v.next_action,
+        matraCodes,
+        isNew: false,
+        riwayatAktivitas: [],
+      }
+    },
+    async fetchVendors() {
+      this.isLoadingVendors = true
+      try {
+        const res = await fetch('/api/vendors', {
+          headers: { Accept: 'application/json' },
+        })
+        if (!res.ok) throw new Error(`Server responded ${res.status}`)
+        const data = await res.json()
+        this.vendors = Array.isArray(data) ? data.map((v) => this.mapVendorFromApi(v)) : []
+        this.persist('cbm_vendors', this.vendors)
+      } catch (err) {
+        console.warn('Vendor API fetch gagal, menggunakan data simulasi lokal:', err.message)
+      } finally {
+        this.isLoadingVendors = false
+      }
     },
     addBusinessArea(payload, userName = 'System') {
       const newArea = { id: Date.now(), ...payload, isNew: true }

@@ -35,27 +35,6 @@
         </button>
       </div>
     </div>
-
-    <!-- 4 Summary Cards -->
-    <div class="grid grid-cols-2 lg:grid-cols-4 gap-4">
-      <div class="bg-white rounded-[12px] border border-slate-200 p-4">
-        <p class="text-[11px] font-semibold text-[#64748B]">Total Vendor</p>
-        <p class="text-2xl font-bold text-[#0F172A] mt-1">{{ cbm.vendors.length }}</p>
-      </div>
-      <div class="bg-white rounded-[12px] border border-slate-200 p-4">
-        <p class="text-[11px] font-semibold text-[#64748B]">Vendor Existing Mandiri</p>
-        <p class="text-2xl font-bold text-emerald-600 mt-1">{{ existingCount }}</p>
-      </div>
-      <div class="bg-white rounded-[12px] border border-slate-200 p-4">
-        <p class="text-[11px] font-semibold text-[#64748B]">Potensi Vendor Baru</p>
-        <p class="text-2xl font-bold text-[#0055D4] mt-1">{{ cbm.vendors.length - existingCount }}</p>
-      </div>
-      <div class="bg-white rounded-[12px] border border-slate-200 p-4">
-        <p class="text-[11px] font-semibold text-[#64748B]">Estimasi Potensi DPK</p>
-        <p class="text-2xl font-bold text-[#0F172A] mt-1">Rp {{ totalVendorDpk }} M</p>
-      </div>
-    </div>
-
     <!-- 3 Matra Summary Cards (Mabes TNI, TNI AL, TNI AU) -->
     <div class="grid grid-cols-1 md:grid-cols-3 gap-3.5">
       <div
@@ -93,6 +72,10 @@
           <option value="TNI_AU">TNI AU</option>
           <option value="MABES_TNI">Mabes TNI</option>
         </select>
+        <select v-model="filters.satker" class="px-3 py-2 rounded-[10px] border border-slate-200 text-[12px]">
+          <option value="">Semua Satker</option>
+          <option v-for="s in cbm.satkers" :key="s.id" :value="s.id">{{ s.kodeSatker }} — {{ s.namaSatker }}</option>
+        </select>
         <select v-model="filters.level" class="px-3 py-2 rounded-[10px] border border-slate-200 text-[12px]">
           <option value="">Semua Level Vendor</option>
           <option value="L1">L1</option>
@@ -104,13 +87,6 @@
           <option value="Belanja Pegawai">Belanja Pegawai</option>
           <option value="Belanja Modal">Belanja Modal</option>
           <option value="Belanja Operasional">Belanja Operasional</option>
-        </select>
-        <select v-model="filters.status" class="px-3 py-2 rounded-[10px] border border-slate-200 text-[12px]">
-          <option value="">Semua Status</option>
-          <option value="Existing Mandiri">Existing Mandiri</option>
-          <option value="On Progress">On Progress</option>
-          <option value="Follow Up">Follow Up</option>
-          <option value="Prospek Baru">Prospek Baru</option>
         </select>
         <input v-model="filters.search" type="text" placeholder="Cari nama vendor..." class="px-3 py-2 rounded-[10px] border border-slate-200 text-[12px]" />
       </div>
@@ -127,7 +103,6 @@
               <th class="py-2.5 px-2">Existing Bank</th>
               <th class="py-2.5 px-2">Potensi Bisnis</th>
               <th class="py-2.5 px-2">PIC Mandiri</th>
-              <th class="py-2.5 px-2">Status</th>
               <th class="py-2.5 px-3">Aksi</th>
             </tr>
           </thead>
@@ -138,13 +113,12 @@
                 <span v-if="v.isNew" class="ml-1.5 px-1.5 py-0.5 rounded bg-emerald-100 text-emerald-700 text-[10px] font-bold">NEW</span>
               </td>
               <td class="py-2.5 px-2">{{ v.institutionName }}</td>
-              <td class="py-2.5 px-2 text-[#64748B] max-w-[160px] truncate">{{ v.satkerName }}</td>
+              <td class="py-2.5 px-2 text-[#64748B] max-w-[160px] truncate">{{ getSatkerName(v) }}</td>
               <td class="py-2.5 px-2"><span class="px-2 py-0.5 rounded bg-blue-50 text-[#003D79] font-bold text-[11px]">{{ v.levelVendor }}</span></td>
               <td class="py-2.5 px-2 text-[#64748B]">{{ v.jenisBelanja }}</td>
               <td class="py-2.5 px-2">{{ v.existingBank }}</td>
               <td class="py-2.5 px-2 text-[#64748B] max-w-[180px] truncate">{{ v.potensiBisnis }}</td>
               <td class="py-2.5 px-2">{{ v.picMandiriName }}</td>
-              <td class="py-2.5 px-2"><StatusBadge :status="v.status" /></td>
               <td class="py-2.5 px-3"><span class="text-[#0055D4] font-semibold">Detail</span></td>
             </tr>
           </tbody>
@@ -166,7 +140,7 @@
           <div class="p-3 rounded-lg bg-slate-50 border border-slate-200 space-y-1">
             <p class="font-bold">Hubungan Ekosistem</p>
             <p>Institusi: <b>{{ selectedVendor.institutionName }}</b></p>
-            <p>Satker Terkait: <b>{{ selectedVendor.satkerName }}</b></p>
+            <p>Satker Terkait: <b>{{ getSatkerName(selectedVendor) }}</b></p>
             <p>Existing Bank: <b>{{ selectedVendor.existingBank }}</b></p>
           </div>
           <div class="p-3 rounded-lg border border-slate-200 space-y-1">
@@ -207,6 +181,10 @@
               <option value="TNI_AU">TNI AU</option>
               <option value="MABES_TNI">Mabes TNI</option>
             </select>
+            <select v-model="vForm.satkerId" class="px-3 py-2 rounded-lg border border-slate-200">
+              <option value="">Pilih Satker</option>
+              <option v-for="s in cbm.satkers" :key="s.id" :value="s.id">{{ s.kodeSatker }} — {{ s.namaSatker }}</option>
+            </select>
             <select v-model="vForm.levelVendor" class="px-3 py-2 rounded-lg border border-slate-200">
               <option value="L1">L1</option>
               <option value="L2">L2</option>
@@ -234,12 +212,11 @@
 </template>
 
 <script setup>
-import { ref, reactive, computed } from 'vue'
+import { ref, reactive, computed, onMounted, watch } from 'vue'
 import { Plus, GitBranch, X, Upload, Download } from '@lucide/vue'
 import { useCbmStore } from '@/stores/cbm'
 import { useAuthStore } from '@/stores/auth'
 import { useUiStore } from '@/stores/ui'
-import StatusBadge from '@/components/StatusBadge.vue'
 import { exportToExcel, parseExcelOrCsv } from '@/utils/exportHelpers'
 
 const cbm = useCbmStore()
@@ -253,13 +230,31 @@ const isImporting = ref(false)
 const isExporting = ref(false)
 
 const matraFilter = ref('')
-const filters = reactive({ institution: '', level: '', jenisBelanja: '', status: '', search: '' })
+const filters = reactive({ institution: '', satker: '', level: '', jenisBelanja: '', search: '' })
 const vForm = reactive({
   namaVendor: '', institutionCode: 'MABES_TNI', matraCodes: ['MABES_TNI'], levelVendor: 'L1', jenisBelanja: 'Belanja Operasional',
-  satkerName: 'Satker Mabes TNI — Umum', existingBank: 'Non-Mandiri', potensiBisnis: '',
+  satkerId: '', satkerName: '', existingBank: 'Non-Mandiri', potensiBisnis: '',
   estimasiDpkMiliar: 5.0, potensiPayroll: 50, produkExisting: 'Belum Ada',
   picVendorNama: 'PIC Simulasi', picVendorKontak: '-', picMandiriName: auth.user?.name || 'Rizky Maulana',
   status: 'Prospek Baru', kendala: '-', nextAction: 'Penjadwalan kunjungan awal',
+})
+
+// Saat pilih satker dari dropdown, ambil nama satker dari master data cbm.satkers
+watch(() => vForm.satkerId, (newId) => {
+  if (!newId) {
+    vForm.satkerName = ''
+    return
+  }
+  const s = cbm.satkers.find((satker) => satker.id === Number(newId))
+  vForm.satkerName = s ? s.namaSatker : ''
+})
+
+async function loadVendors() {
+  await cbm.fetchVendors()
+}
+
+onMounted(() => {
+  loadVendors()
 })
 
 const existingCount = computed(() => cbm.vendors.filter((v) => v.status === 'Existing Mandiri').length)
@@ -267,6 +262,16 @@ const totalVendorDpk = computed(() =>
   cbm.vendors.reduce((s, v) => s + (Number(v.estimasiDpkMiliar) || 0), 0).toFixed(1)
 )
 const l1Vendors = computed(() => cbm.vendors.filter((v) => v.levelVendor === 'L1'))
+
+// Ambil nama satker dari master data cbm.satkers berdasarkan satkerId,
+// fallback ke satkerName dari vendor jika tidak ditemukan di master
+function getSatkerName(vendor) {
+  if (!vendor) return '-'
+  const s = cbm.satkers.find((satker) => satker.id === Number(vendor.satkerId))
+  if (s) return s.namaSatker
+  return vendor.satkerName || '-'
+}
+
 function childVendors(parentId) {
   return cbm.vendors.filter((v) => v.parentVendorId === parentId)
 }
@@ -280,41 +285,87 @@ const filteredVendors = computed(() =>
       if (!codes.includes(matraFilter.value)) return false
     }
     if (filters.institution && v.institutionCode !== filters.institution) return false
+    if (filters.satker && Number(v.satkerId) !== Number(filters.satker)) return false
     if (filters.level && v.levelVendor !== filters.level) return false
     if (filters.jenisBelanja && v.jenisBelanja !== filters.jenisBelanja) return false
-    if (filters.status && v.status !== filters.status) return false
     if (filters.search && !v.namaVendor.toLowerCase().includes(filters.search.toLowerCase())) return false
     return true
   })
 )
 
 function submitVendor() {
-  cbm.addVendor({ ...vForm }, auth.user?.name)
+  // Pastikan satkerName diambil dari master data cbm.satkers (bukan hanya input form)
+  let finalSatkerName = vForm.satkerName
+  if (vForm.satkerId) {
+    const s = cbm.satkers.find((satker) => satker.id === Number(vForm.satkerId))
+    if (s) finalSatkerName = s.namaSatker
+  }
+
+  cbm.addVendor({
+    ...vForm,
+    satkerId: vForm.satkerId || undefined,
+    satkerName: finalSatkerName,
+  }, auth.user?.name)
+
   ui.notify('Vendor baru berhasil ditambahkan')
   showAddModal.value = false
   vForm.namaVendor = ''
+  vForm.satkerId = ''
+  vForm.satkerName = ''
   vForm.potensiBisnis = ''
 }
 
+// Kolom export/import yang shared — selalu simetris antara keduanya
+const VENDOR_COLUMNS = [
+  { header: 'Nama Vendor', key: 'namaVendor', default: '-', parse: (v) => String(v || '-') },
+  { header: 'Institusi', key: 'institutionName', default: '-', parse: (v) => String(v || '-') },
+  { header: 'Satker Terkait', key: 'satkerId', default: '-', parse: (satkerId) => getSatkerName({ satkerId, satkerName: '-' }) || '-' },
+  { header: 'Level', key: 'levelVendor', default: 'L1', parse: (v) => String(v || 'L1') },
+  { header: 'Jenis Belanja', key: 'jenisBelanja', default: 'Belanja Operasional', parse: (v) => String(v || 'Belanja Operasional') },
+  { header: 'Existing Bank', key: 'existingBank', default: 'Non-Mandiri', parse: (v) => String(v || 'Non-Mandiri') },
+  { header: 'Potensi Bisnis', key: 'potensiBisnis', default: '-', parse: (v) => String(v || '-') },
+  { header: 'PIC Mandiri', key: 'picMandiriName', default: '-', parse: (v) => String(v || '-') },
+  { header: 'Status', key: 'status', default: 'Prospek Baru', parse: (v) => String(v || 'Prospek Baru') },
+  { header: 'Estimasi DPK (M)', key: 'estimasiDpkMiliar', default: 0, parse: (v) => Number(v) || 0 },
+  { header: 'Potensi Payroll', key: 'potensiPayroll', default: 0, parse: (v) => Number(v) || 0 },
+  { header: 'Produk Existing', key: 'produkExisting', default: '-', parse: (v) => String(v || '-') },
+  { header: 'PIC Vendor', key: 'picVendorNama', default: '-', parse: (v) => String(v || '-') },
+  { header: 'Kontak PIC Vendor', key: 'picVendorKontak', default: '-', parse: (v) => String(v || '-') },
+  { header: 'Kendala', key: 'kendala', default: '-', parse: (v) => String(v || '-') },
+  { header: 'Next Action', key: 'nextAction', default: 'Penjadwalan kunjungan awal', parse: (v) => String(v || 'Penjadwalan kunjungan awal') },
+]
+
+// Helper: ambil header kolom dari VENDOR_COLUMNS berdasarkan nama header
+function colFor(header) {
+  const col = VENDOR_COLUMNS.find((c) => c.header === header)
+  return col ? col.header : header
+}
+
 function handleExport() {
-  const rows = filteredVendors.map((v) => ({
-    'Nama Vendor': v.namaVendor,
-    Institusi: v.institutionName,
-    'Satker Terkait': v.satkerName,
-    Level: v.levelVendor,
-    'Jenis Belanja': v.jenisBelanja,
-    'Existing Bank': v.existingBank,
-    'Potensi Bisnis': v.potensiBisnis,
-    'PIC Mandiri': v.picMandiriName,
-    Status: v.status,
-    'Estimasi DPK (M)': Number(v.estimasiDpkMiliar) || 0,
-  }))
+  const rows = filteredVendors.value.map((v) => {
+    const row = {}
+    for (const col of VENDOR_COLUMNS) {
+      row[col.header] = col.parse(v[col.key])
+    }
+    return row
+  })
+
+  if (rows.length === 0) {
+    ui.notify('Tidak ada data vendor yang dapat diekspor. Silakan sesuaikan filter atau tambah vendor terlebih dahulu.')
+    return
+  }
 
   isExporting.value = true
-  const today = new Date().toISOString().slice(0, 10)
-  exportToExcel(rows, 'Vendor Ecosystem', `Export_Vendor_${today}`)
-  ui.notify(`Diexport ${rows.length} data vendor ke Excel`)
-  isExporting.value = false
+  try {
+    const today = new Date().toISOString().slice(0, 10)
+    exportToExcel(rows, 'Vendor Ecosystem', `Export_Vendor_${today}`)
+    ui.notify(`Diexport ${rows.length} data vendor ke Excel`)
+  } catch (err) {
+    ui.notify('Gagal mengexport Excel: ' + err.message)
+    console.error('Export error:', err)
+  } finally {
+    isExporting.value = false
+  }
 }
 
 async function handleImport(e) {
@@ -392,8 +443,20 @@ async function handleImport(e) {
         }
       }
 
+      // Field dengan parsing khusus
       const estimasiDpkRaw = pick(row, ['Estimasi DPK (M)', 'estimasiDpkMiliar', 'DPK'])
       const estimasiDpkMiliar = estimasiDpkRaw !== null ? Number(String(estimasiDpkRaw).replace(/[^0-9.,]/g, '').replace(',', '.')) || 0 : 0
+
+      // Field sederhana — menggunakan header yang sama dengan VENDOR_COLUMNS agar export↔import selaras
+      const satkerName = pick(row, [colFor('Satker Terkait')]) || '-'
+      const potensiPayrollRaw = pick(row, [colFor('Potensi Payroll')])
+      const potensiPayroll = potensiPayrollRaw !== null ? Number(String(potensiPayrollRaw).replace(/[^0-9]/g, '')) || 0 : 0
+      const produkExisting = pick(row, [colFor('Produk Existing')]) || '-'
+      const picVendorNama = pick(row, [colFor('PIC Vendor')]) || '-'
+      const picVendorKontak = pick(row, [colFor('Kontak PIC Vendor')]) || '-'
+      const kendala = pick(row, [colFor('Kendala')]) || '-'
+      const nextActionRaw = pick(row, [colFor('Next Action')])
+      const nextAction = nextActionRaw || 'Penjadwalan kunjungan awal'
 
       cbm.addVendor(
         {
@@ -402,16 +465,18 @@ async function handleImport(e) {
           matraCodes: [institutionCode],
           levelVendor,
           jenisBelanja,
-          satkerName: '-',
+          satkerName,
           existingBank,
           potensiBisnis,
           estimasiDpkMiliar,
-          picVendorNama: '-',
-          picVendorKontak: '-',
+          potensiPayroll,
+          produkExisting,
+          picVendorNama,
+          picVendorKontak,
           picMandiriName,
           status,
-          kendala: '-',
-          nextAction: 'Penjadwalan kunjungan awal',
+          kendala,
+          nextAction,
         },
         userName
       )

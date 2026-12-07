@@ -4,28 +4,18 @@
     :style="{ width: collapsed ? '64px' : '200px' }"
   >
     <!-- Top Brand & Toggle -->
-    <div class="flex items-center justify-between px-3.5 h-16 border-b border-white/10">
-      <div v-if="!collapsed" class="flex flex-col leading-none">
-        <!-- Bank Mandiri Stylized Logo -->
-        <div class="flex items-center gap-1.5">
-          <svg class="w-5 h-3.5 shrink-0" viewBox="0 0 36 18" fill="none">
-            <path d="M2 14C8 4 16 14 24 4C28 0 32 3 34 6" stroke="#FFCA08" stroke-width="3.2" stroke-linecap="round"/>
-            <path d="M2 16C9 8 17 16 25 8C29 4 32 6 34 8" stroke="#38BDF8" stroke-width="2" stroke-linecap="round"/>
-          </svg>
-          <span class="text-base font-bold tracking-tight text-white">mandiri</span>
-        </div>
-        <span class="text-[10px] text-sky-200/80 mt-0.5 tracking-wide">KC Cilangkap</span>
+    <div class="flex items-center justify-between px-3 h-16 border-b border-white/10">
+      <div v-if="!collapsed" class="flex items-center gap-2 overflow-hidden">
+        <img src="/kopra-tni-logo.png" alt="KOPRA-TNI Logo" class="h-30 w-auto object-contain shrink-0" />
       </div>
-      <div v-else class="mx-auto">
-        <svg class="w-6 h-4" viewBox="0 0 36 18" fill="none">
-          <path d="M2 14C8 4 16 14 24 4C28 0 32 3 34 6" stroke="#FFCA08" stroke-width="3.5" stroke-linecap="round"/>
-        </svg>
+      <div v-else class="mx-auto flex items-center justify-center">
+        <img src="/kopra-tni-logo.png" alt="KOPRA-TNI Logo" class="h-30 w-auto object-contain shrink-0" />
       </div>
 
       <button
         v-if="!collapsed"
         @click="ui.toggleSidebar()"
-        class="p-1 rounded-md text-sky-200 hover:text-white hover:bg-white/10 transition"
+        class="p-1 rounded-md text-sky-200 hover:text-white hover:bg-white/10 transition shrink-0"
         title="Ciutkan Sidebar"
       >
         <PanelLeftClose class="w-4 h-4" />

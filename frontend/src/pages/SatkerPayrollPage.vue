@@ -89,7 +89,7 @@
           <p class="text-[11px] text-[#64748B] mt-0.5">{{ formatNum(inst.totalPersonel) }} Personel</p>
           <div class="mt-3">
             <div class="flex justify-between text-[11px] mb-1">
-              <span class="text-[#64748B]">Payroll berapa persen</span>
+              <span class="text-[#64748B]">Payroll Mandiri</span>
               <span class="font-bold text-[#0F172A]">{{ inst.penetrasiPct }}%</span>
             </div>
             <div class="w-full h-2 rounded-full overflow-hidden" :class="inst.penetrasiPct === 0 ? 'bg-slate-200' : 'bg-slate-100'">

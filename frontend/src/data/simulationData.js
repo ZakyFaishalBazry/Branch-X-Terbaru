@@ -1,4 +1,4 @@
-﻿// Data Simulasi Terpadu Ã¢â‚¬â€ Cilangkap Business Management (CBM)
+﻿// Data Simulasi Terpadu — Cilangkap Business Management (CBM)
 // Seluruh data bersifat fiktif untuk keperluan prototipe alur kerja perbankan internal.
 
 export const SIMULATION_USERS = [
@@ -114,7 +114,7 @@ export const CORE_BANK_ALLOCATIONS = {
   ],
 }
 
-// KC Cilangkap tidak memiliki KUR Ã¢â‚¬â€ produk aktif tanpa KUR
+// KC Cilangkap tidak memiliki KUR — produk aktif tanpa KUR
 export const INITIAL_PRODUCTS = [
   { id: 1, code: 'DPK', name: 'DPK', unitType: 'currency_miliar', target: 250.0, actual: 218.5, actualPrev: 215.0, weightPercent: 30, maxScoreCap: 100, isCredit: false, requiresValidation: false },
   { id: 2, code: 'PAYROLL', name: 'Payroll', unitType: 'count', target: 11500, actual: 9420, actualPrev: 9280, weightPercent: 20, maxScoreCap: 100, isCredit: false, requiresValidation: false },
@@ -280,7 +280,7 @@ export const INITIAL_VENDORS = [
     institutionCode: 'MABES_TNI',
     institutionName: 'Mabes TNI',
     satkerId: 11,
-    satkerName: 'Satker Mabes TNI Ã¢â‚¬â€ Pusat Pengadaan Barang',
+    satkerName: 'Satker Mabes TNI — Pusat Pengadaan Barang',
     levelVendor: 'L1',
     parentVendorId: null,
     jenisBelanja: 'Belanja Modal',
@@ -306,7 +306,7 @@ export const INITIAL_VENDORS = [
     institutionCode: 'TNI_AL',
     institutionName: 'TNI AL',
     satkerId: 1,
-    satkerName: 'Satker TNI AL Ã¢â‚¬â€ Depo Logistik Cilangkap',
+    satkerName: 'Satker TNI AL — Depo Logistik Cilangkap',
     levelVendor: 'L1',
     parentVendorId: null,
     jenisBelanja: 'Belanja Modal',
@@ -332,7 +332,7 @@ export const INITIAL_VENDORS = [
     institutionCode: 'TNI_AU',
     institutionName: 'TNI AU',
     satkerId: 5,
-    satkerName: 'Satker TNI AU Ã¢â‚¬â€ Pusat Pembekalan Udara',
+    satkerName: 'Satker TNI AU — Pusat Pembekalan Udara',
     levelVendor: 'L2',
     parentVendorId: 1,
     jenisBelanja: 'Belanja Operasional',
@@ -356,7 +356,7 @@ export const INITIAL_VENDORS = [
     institutionCode: 'MABES_TNI',
     institutionName: 'Mabes TNI',
     satkerId: 10,
-    satkerName: 'Satker Mabes TNI Ã¢â‚¬â€ Pusat Kesehatan',
+    satkerName: 'Satker Mabes TNI — Pusat Kesehatan',
     levelVendor: 'L2',
     parentVendorId: 1,
     jenisBelanja: 'Belanja Operasional',
@@ -380,7 +380,7 @@ export const INITIAL_VENDORS = [
     institutionCode: 'TNI_AL',
     institutionName: 'TNI AL',
     satkerId: 3,
-    satkerName: 'Satker TNI AL Ã¢â‚¬â€ Dinas Fasilitas Pangkalan',
+    satkerName: 'Satker TNI AL — Dinas Fasilitas Pangkalan',
     levelVendor: 'L3',
     parentVendorId: 2,
     jenisBelanja: 'Belanja Pegawai',
@@ -432,7 +432,7 @@ export const INITIAL_BUSINESS_AREAS = [
     id: 3,
     namaUsaha: 'Sekolah Islam Terpadu Al-Hikmah (Simulasi)',
     kategori: 'Sekolah',
-    area: 'Cilangkap Ã¢â‚¬â€ Pondok Ranggon',
+    area: 'Cilangkap — Pondok Ranggon',
     potensiProduk: 'Virtual Account SPP, Payroll 110 Guru, Tabungan Siswa',
     picMandiriId: 3,
     picMandiriName: 'Andi Nugroho',
@@ -471,7 +471,7 @@ export const INITIAL_BUSINESS_AREAS = [
     id: 6,
     namaUsaha: 'Kampus STIE Putra Bangsa Timur (Simulasi)',
     kategori: 'Kampus',
-    area: 'Cipayung Ã¢â‚¬â€ Bambu Apus',
+    area: 'Cipayung — Bambu Apus',
     potensiProduk: 'Host-to-Host UKT Mahasiswa, KTM Co-Brand, Payroll Dosen',
     picMandiriId: 2,
     picMandiriName: 'Rizky Maulana',
@@ -516,7 +516,7 @@ export const INITIAL_ACQUISITIONS = INITIAL_SATKERS
 export const INITIAL_ACTIVITIES = []
 
 export const INITIAL_NOTIFICATIONS = [
-  { id: 1, title: 'Aktivitas Overdue', message: 'Follow Up Satker TNI AU Ã¢â‚¬â€ Dinas Operasi & Latihan melewati tenggat 28 Nov 2026.', type: 'danger', time: '10 menit lalu', read: false },
+  { id: 1, title: 'Aktivitas Overdue', message: 'Follow Up Satker TNI AU — Dinas Operasi & Latihan melewati tenggat 28 Nov 2026.', type: 'danger', time: '10 menit lalu', read: false },
   { id: 2, title: 'Kelengkapan Data GIV', message: '1 Satker (AU-005) belum memiliki data GIV terbaru.', type: 'warning', time: '2 jam lalu', read: false },
   { id: 3, title: 'Realisasi Akuisisi', message: 'Payroll Wing Administrasi Utama TNI AU telah berstatus Converted (980 personel).', type: 'success', time: 'Kemarin', read: true },
 ]

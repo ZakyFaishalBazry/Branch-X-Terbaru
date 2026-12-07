@@ -6,7 +6,22 @@ export function exportToExcel(rows, sheetName, filename) {
   const worksheet = XLSX.utils.json_to_sheet(rows)
   const workbook = XLSX.utils.book_new()
   XLSX.utils.book_append_sheet(workbook, worksheet, sheetName)
-  XLSX.writeFile(workbook, `${filename}.xlsx`)
+
+  // Generate Excel as binary buffer (ArrayBuffer) — lebih andal di browser
+  const excelBuffer = XLSX.write(workbook, { bookType: 'xlsx', type: 'array' })
+  const blob = new Blob([excelBuffer], {
+    type: 'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet',
+  })
+
+  // Trigger download melalui anchor element — tidak bergantung pada XLSX.writeFile
+  const url = URL.createObjectURL(blob)
+  const link = document.createElement('a')
+  link.href = url
+  link.download = `${filename}.xlsx`
+  document.body.appendChild(link)
+  link.click()
+  document.body.removeChild(link)
+  URL.revokeObjectURL(url)
 }
 
 export function exportReportPdf(title, subtitle, columns, rows, filename) {
