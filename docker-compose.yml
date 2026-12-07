@@ -1,0 +1,63 @@
+services:
+  nginx:
+    image: nginx:1.27-alpine
+    container_name: cbm_nginx
+    ports:
+      - "8080:80"
+    volumes:
+      - ./docker/nginx/default.conf:/etc/nginx/conf.d/default.conf:ro
+      - ./backend:/var/www/html
+      - ./frontend/dist:/usr/share/nginx/html:ro
+    depends_on:
+      - app
+    networks:
+      - cbm_network
+
+  app:
+    build:
+      context: ./docker/php
+      dockerfile: Dockerfile
+    container_name: cbm_app
+    working_dir: /var/www/html
+    volumes:
+      - ./backend:/var/www/html
+    environment:
+      APP_ENV: production
+      DB_HOST: db
+      DB_PORT: 3306
+      DB_DATABASE: cbm_mandiri
+      DB_USERNAME: cbm_user
+      DB_PASSWORD: cbm_secret_password
+    depends_on:
+      db:
+        condition: service_healthy
+    networks:
+      - cbm_network
+
+  db:
+    image: mysql:8.0
+    container_name: cbm_mysql
+    restart: unless-stopped
+    environment:
+      MYSQL_DATABASE: cbm_mandiri
+      MYSQL_USER: cbm_user
+      MYSQL_PASSWORD: cbm_secret_password
+      MYSQL_ROOT_PASSWORD: cbm_root_password
+    ports:
+      - "3306:3306"
+    volumes:
+      - cbm_mysql_data:/var/lib/mysql
+    healthcheck:
+      test: ["CMD", "mysqladmin", "ping", "-h", "localhost"]
+      interval: 10s
+      timeout: 5s
+      retries: 5
+    networks:
+      - cbm_network
+
+volumes:
+  cbm_mysql_data:
+
+networks:
+  cbm_network:
+    driver: bridge
