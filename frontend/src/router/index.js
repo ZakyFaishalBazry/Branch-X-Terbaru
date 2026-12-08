@@ -7,7 +7,9 @@ import DashboardPage from '@/pages/DashboardPage.vue'
 import SatkerPayrollPage from '@/pages/SatkerPayrollPage.vue'
 import SatkerDetailPage from '@/pages/SatkerDetailPage.vue'
 import VendorPage from '@/pages/VendorPage.vue'
+import VendorDetailPage from '@/pages/VendorDetailPage.vue'
 import AreaBisnisPage from '@/pages/AreaBisnisPage.vue'
+import AreaBisnisDetailPage from '@/pages/AreaBisnisDetailPage.vue'
 import MonitoringVisitPage from '@/pages/MonitoringVisitPage.vue'
 import LaporanPage from '@/pages/LaporanPage.vue'
 import PengaturanPage from '@/pages/PengaturanPage.vue'
@@ -23,7 +25,9 @@ const routes = [
       { path: 'potensi/satker', name: 'satker-payroll', component: SatkerPayrollPage },
       { path: 'potensi/satker/:id', name: 'satker-detail', component: SatkerDetailPage },
       { path: 'potensi/vendor', name: 'vendor', component: VendorPage },
+      { path: 'potensi/vendor/:id', name: 'vendor-detail', component: VendorDetailPage },
       { path: 'potensi/area-bisnis', name: 'area-bisnis', component: AreaBisnisPage },
+      { path: 'potensi/area-bisnis/:id', name: 'area-bisnis-detail', component: AreaBisnisDetailPage },
       { path: 'monitoring/visit', name: 'monitoring-visit', component: MonitoringVisitPage },
       { path: 'monitoring/progress', redirect: '/monitoring/visit' },
       { path: 'monitoring/aktivitas', redirect: '/monitoring/visit' },

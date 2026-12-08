@@ -53,7 +53,9 @@
 
     <!-- 4 Summary KPI Cards -->
     <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-3.5">
-      <div class="bg-white rounded-[14px] border border-slate-200/80 p-4 shadow-xs flex items-start justify-between gap-3">
+      <div class="bg-white rounded-[14px] border border-slate-200/80 shadow-xs overflow-hidden">
+        <div class="h-1 w-full bg-gradient-to-r from-[#0284C7] to-[#38BDF8]"></div>
+        <div class="p-4 flex items-start justify-between gap-3">
         <div>
           <p class="text-[12px] text-[#64748B]">Kunjungan bulan ini</p>
           <p class="text-[24px] font-bold text-[#0F172A] leading-tight mt-1.5">
@@ -66,9 +68,12 @@
         <div class="w-9 h-9 rounded-full bg-blue-50 text-[#0055D4] flex items-center justify-center shrink-0">
           <UserCheck class="w-4 h-4" />
         </div>
+        </div>
       </div>
 
-      <div class="bg-white rounded-[14px] border border-slate-200/80 p-4 shadow-xs flex items-start justify-between gap-3">
+      <div class="bg-white rounded-[14px] border border-slate-200/80 shadow-xs overflow-hidden">
+        <div class="h-1 w-full bg-gradient-to-r from-rose-500 to-rose-400"></div>
+        <div class="p-4 flex items-start justify-between gap-3">
         <div>
           <p class="text-[12px] text-[#64748B]">Prioritas tinggi · &gt; 3 bulan</p>
           <p class="text-[24px] font-bold text-[#0F172A] leading-tight mt-1.5">
@@ -81,9 +86,12 @@
         <div class="w-9 h-9 rounded-full bg-rose-50 text-rose-600 flex items-center justify-center shrink-0">
           <AlertCircle class="w-4 h-4" />
         </div>
+        </div>
       </div>
 
-      <div class="bg-white rounded-[14px] border border-slate-200/80 p-4 shadow-xs flex items-start justify-between gap-3">
+      <div class="bg-white rounded-[14px] border border-slate-200/80 shadow-xs overflow-hidden">
+        <div class="h-1 w-full bg-gradient-to-r from-amber-500 to-amber-400"></div>
+        <div class="p-4 flex items-start justify-between gap-3">
         <div>
           <p class="text-[12px] text-[#64748B]">Prioritas sedang · 1–3 bln</p>
           <p class="text-[24px] font-bold text-[#0F172A] leading-tight mt-1.5">
@@ -96,9 +104,12 @@
         <div class="w-9 h-9 rounded-full bg-amber-50 text-amber-600 flex items-center justify-center shrink-0">
           <Clock class="w-4 h-4" />
         </div>
+        </div>
       </div>
 
-      <div class="bg-white rounded-[14px] border border-slate-200/80 p-4 shadow-xs flex items-start justify-between gap-3">
+      <div class="bg-white rounded-[14px] border border-slate-200/80 shadow-xs overflow-hidden">
+        <div class="h-1 w-full bg-gradient-to-r from-emerald-500 to-emerald-400"></div>
+        <div class="p-4 flex items-start justify-between gap-3">
         <div>
           <p class="text-[12px] text-[#64748B]">Terkini · &lt; 1 bulan</p>
           <p class="text-[24px] font-bold text-[#0F172A] leading-tight mt-1.5">
@@ -110,6 +121,7 @@
         </div>
         <div class="w-9 h-9 rounded-full bg-emerald-50 text-emerald-600 flex items-center justify-center shrink-0">
           <Check class="w-4 h-4" />
+        </div>
         </div>
       </div>
     </div>

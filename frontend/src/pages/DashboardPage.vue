@@ -3,40 +3,55 @@
     <!-- 1. KPI Row -->
     <section class="grid grid-cols-1 sm:grid-cols-3 gap-4">
 
-      <div class="bg-white rounded-lg border border-slate-200/90 p-4">
-        <div class="flex items-center justify-between text-slate-500">
-          <span class="text-xs font-medium">Potensi Payroll Baru</span>
-          <Users class="w-4 h-4 text-[#003D79]" />
+      <div class="bg-white rounded-xl border border-slate-200/90 shadow-xs overflow-hidden">
+        <div class="h-1 w-full bg-gradient-to-r from-[#0284C7] to-[#38BDF8]"></div>
+        <div class="p-4">
+          <div class="flex items-center justify-between text-slate-500">
+            <span class="text-xs font-medium">Potensi Payroll Baru</span>
+            <span class="w-7 h-7 rounded-full bg-sky-50 text-[#0284C7] flex items-center justify-center">
+              <Users class="w-4 h-4" />
+            </span>
+          </div>
+          <div class="mt-2 tabular-nums">
+            <span class="text-2xl font-bold text-[#00254D]">{{ formatNum(cbm.potensiPayrollBaru) }}</span>
+          </div>
+          <p class="mt-1 text-xs text-slate-500">Personel belum payroll Mandiri</p>
         </div>
-        <div class="mt-2 tabular-nums">
-          <span class="text-2xl font-bold text-[#00254D]">{{ formatNum(cbm.potensiPayrollBaru) }}</span>
-        </div>
-        <p class="mt-1 text-[11px] text-slate-400">Personel belum payroll Mandiri</p>
       </div>
 
-      <div class="bg-white rounded-lg border border-slate-200/90 p-4">
-        <div class="flex items-center justify-between text-slate-500">
-          <span class="text-xs font-medium">Potensi DPK</span>
-          <Wallet class="w-4 h-4 text-[#003D79]" />
+      <div class="bg-white rounded-xl border border-slate-200/90 shadow-xs overflow-hidden">
+        <div class="h-1 w-full bg-gradient-to-r from-[#4F46E5] to-[#A855F7]"></div>
+        <div class="p-4">
+          <div class="flex items-center justify-between text-slate-500">
+            <span class="text-xs font-medium">Potensi DPK</span>
+            <span class="w-7 h-7 rounded-full bg-indigo-50 text-[#4F46E5] flex items-center justify-center">
+              <Wallet class="w-4 h-4" />
+            </span>
+          </div>
+          <div class="mt-2 tabular-nums">
+            <span class="text-2xl font-bold text-[#00254D]">Rp {{ cbm.totalPotensiDpkMiliar }} M</span>
+          </div>
+          <p class="mt-1 text-xs text-slate-500">Ekosistem Satker & Vendor L1–L3</p>
         </div>
-        <div class="mt-2 tabular-nums">
-          <span class="text-2xl font-bold text-[#00254D]">Rp {{ cbm.totalPotensiDpkMiliar }} M</span>
-        </div>
-        <p class="mt-1 text-[11px] text-slate-400">Ekosistem Satker & Vendor L1–L3</p>
       </div>
 
-      <div class="bg-white rounded-lg border border-slate-200/90 p-4">
-        <div class="flex items-center justify-between text-slate-500">
-          <span class="text-xs font-medium">Realisasi Kunjungan Bulan Ini</span>
-          <CheckCircle2 class="w-4 h-4 text-[#003D79]" />
+      <div class="bg-white rounded-xl border border-slate-200/90 shadow-xs overflow-hidden">
+        <div class="h-1 w-full bg-gradient-to-r from-[#059669] to-[#34D399]"></div>
+        <div class="p-4">
+          <div class="flex items-center justify-between text-slate-500">
+            <span class="text-xs font-medium">Realisasi Kunjungan Bulan Ini</span>
+            <span class="w-7 h-7 rounded-full bg-emerald-50 text-[#059669] flex items-center justify-center">
+              <CheckCircle2 class="w-4 h-4" />
+            </span>
+          </div>
+          <div class="mt-2 flex items-baseline gap-2 tabular-nums">
+            <span class="text-2xl font-bold text-[#00254D]">
+              {{ visitStats.visited }} / {{ visitStats.total }}
+            </span>
+            <span class="text-xs font-semibold text-[#059669]">{{ visitStats.pct }}%</span>
+          </div>
+          <p class="mt-1 text-xs text-slate-500">Satker dikunjungi bulan berjalan</p>
         </div>
-        <div class="mt-2 flex items-baseline gap-2 tabular-nums">
-          <span class="text-2xl font-bold text-[#00254D]">
-            {{ visitStats.visited }} / {{ visitStats.total }}
-          </span>
-          <span class="text-xs font-semibold text-[#0055D4]">{{ visitStats.pct }}%</span>
-        </div>
-        <p class="mt-1 text-[11px] text-slate-400">Satker dikunjungi bulan berjalan</p>
       </div>
     </section>
 
@@ -56,15 +71,23 @@
               :key="inst.code"
               type="button"
               @click="goToInstitution(inst.code)"
-              class="text-left rounded-lg border border-slate-200/80 hover:border-[#003D79] p-4 transition-colors bg-white cursor-pointer flex flex-col justify-between"
+              class="text-left rounded-xl border border-slate-200/80 hover:border-[#003D79] overflow-hidden shadow-xs transition-all bg-white cursor-pointer flex flex-col justify-between"
             >
-              <div>
-                <div class="flex items-center justify-between gap-2 mb-3">
-                  <span class="text-sm font-bold text-[#00254D]">{{ inst.name }}</span>
-                  <span class="text-[11px] font-medium text-slate-500 tabular-nums">{{ inst.totalSatker }} Satker</span>
+              <div
+                class="px-4 py-3 text-white flex items-center justify-between gap-2 bg-gradient-to-r"
+                :class="inst.code === 'TNI_AL' ? 'from-[#0284C7] to-[#0EA5E9]' : inst.code === 'TNI_AU' ? 'from-[#0D9488] to-[#14B8A6]' : 'from-[#0F172A] to-[#1E3A8A]'"
+              >
+                <div class="flex items-center gap-2 min-w-0">
+                  <span class="w-7 h-7 rounded-lg bg-white/90 flex items-center justify-center shrink-0 p-0.5">
+                    <img :src="institutionLogos[inst.code] || logoTni" :alt="inst.name" class="w-full h-full object-contain" />
+                  </span>
+                  <span class="text-sm font-bold truncate">{{ inst.name }}</span>
                 </div>
+                <span class="text-[11px] font-semibold bg-white/15 px-2 py-0.5 rounded-full tabular-nums shrink-0">{{ inst.totalSatker }} Satker</span>
+              </div>
 
-                <dl class="space-y-1.5 text-xs tabular-nums">
+              <div class="p-4">
+                <dl class="space-y-2 text-xs tabular-nums">
                   <div class="flex justify-between">
                     <dt class="text-slate-500">Total Personel</dt>
                     <dd class="font-semibold text-slate-900">{{ formatNum(inst.totalPersonel) }}</dd>
@@ -73,16 +96,25 @@
                     <dt class="text-slate-500">Existing Payroll</dt>
                     <dd class="font-semibold text-slate-900">{{ formatNum(inst.existingPayroll) }}</dd>
                   </div>
-                  <div class="flex justify-between">
-                    <dt class="text-slate-500">Penetrasi</dt>
-                    <dd
-                      class="font-semibold"
-                      :class="inst.penetrasiPct >= 80 ? 'text-emerald-700' : inst.penetrasiPct < 40 ? 'text-rose-600' : 'text-[#0055D4]'"
-                    >
-                      {{ inst.penetrasiPct }}%
-                    </dd>
+                  <div>
+                    <div class="flex justify-between mb-1">
+                      <dt class="text-slate-500">Penetrasi</dt>
+                      <dd
+                        class="font-semibold"
+                        :class="inst.penetrasiPct >= 80 ? 'text-emerald-700' : inst.penetrasiPct < 40 ? 'text-rose-600' : 'text-[#0055D4]'"
+                      >
+                        {{ inst.penetrasiPct }}%
+                      </dd>
+                    </div>
+                    <div class="w-full h-1.5 bg-slate-100 rounded-full overflow-hidden">
+                      <div
+                        class="h-full rounded-full transition-all duration-300"
+                        :class="inst.penetrasiPct >= 80 ? 'bg-emerald-500' : inst.penetrasiPct < 40 ? 'bg-rose-500' : 'bg-[#0055D4]'"
+                        :style="{ width: Math.min(100, inst.penetrasiPct) + '%' }"
+                      ></div>
+                    </div>
                   </div>
-                  <div class="flex justify-between">
+                  <div class="flex justify-between pt-1 border-t border-slate-100">
                     <dt class="text-slate-500">Peluang Baru</dt>
                     <dd class="font-bold text-[#003D79]">+{{ formatNum(inst.potensiPayrollBaru) }}</dd>
                   </div>
@@ -98,7 +130,7 @@
           <!-- Bar Chart: 3 Core Satker -->
           <div class="mt-4 pt-4 border-t border-slate-100">
             <div class="flex items-center justify-between mb-1">
-              <p class="text-[12px] font-bold text-[#003D79]">Grafik 3 Core Satker</p>
+              <p class="text-xs font-bold text-[#003D79]">Perbandingan Payroll per Institusi</p>
               <span class="text-[11px] text-[#64748B]">Payroll Mandiri vs Potensi Bank Lain</span>
             </div>
             <apexchart type="bar" height="220" :options="coreBarOptions" :series="coreBarSeries" />
@@ -153,8 +185,28 @@
       </div>
     </section>
 
+    <!-- Tab Switcher: Layanan Satker vs Kalkulator KSM -->
+    <div class="inline-flex items-center gap-1 p-1 rounded-lg bg-slate-100 border border-slate-200/80">
+      <button
+        type="button"
+        @click="activeTab = 'layanan'"
+        class="px-3.5 py-1.5 rounded-md text-xs font-semibold transition cursor-pointer"
+        :class="activeTab === 'layanan' ? 'bg-white text-[#003D79] shadow-xs' : 'text-slate-600 hover:text-slate-900'"
+      >
+        Status Layanan &amp; Daftar Satker
+      </button>
+      <button
+        type="button"
+        @click="activeTab = 'kalkulator'"
+        class="px-3.5 py-1.5 rounded-md text-xs font-semibold transition cursor-pointer"
+        :class="activeTab === 'kalkulator' ? 'bg-white text-[#003D79] shadow-xs' : 'text-slate-600 hover:text-slate-900'"
+      >
+        Kalkulator Potensi KSM
+      </button>
+    </div>
+
     <!-- 3. Status Layanan per Satker -->
-    <section class="bg-white rounded-lg border border-slate-200/90 p-5 space-y-5">
+    <section v-show="activeTab === 'layanan'" class="bg-white rounded-lg border border-slate-200/90 p-5 space-y-5">
       <div class="flex flex-col lg:flex-row lg:items-center justify-between gap-3">
         <div class="flex items-center gap-2.5">
           <h2 class="text-sm font-bold text-[#00254D]">Status Layanan per Satker</h2>
@@ -300,7 +352,7 @@
     </section>
 
     <!-- 4. Kalkulator Potensi Baki Debet (Bade) Kredit KSM -->
-    <div class="bg-white rounded-[12px] border border-slate-200 p-5 space-y-4">
+    <div v-show="activeTab === 'kalkulator'" class="bg-white rounded-[12px] border border-slate-200 p-5 space-y-4">
       <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-2 pb-3 border-b border-slate-100">
         <div>
           <h2 class="text-[15px] font-bold text-[#003D79]">Kalkulator Potensi Baki Debet (Bade) Kredit KSM</h2>
@@ -322,7 +374,10 @@
         </div>
         <div class="p-3.5 rounded-[10px] bg-blue-50/60 border border-blue-200">
           <label class="block font-semibold text-[#003D79] mb-1">Simulasi Target Akuisisi (Pegawai)</label>
-          <input v-model.number="ksmSim.targetPegawai" type="number" min="0" class="w-full px-3 py-2 rounded-lg border border-blue-200 bg-white font-bold text-[#0055D4]" />
+          <input v-model.number="ksmSim.targetPegawai" type="number" min="0" :max="ksmSisaPegawai" class="w-full px-3 py-2 rounded-lg border border-blue-200 bg-white font-bold text-[#0055D4]" />
+          <p v-if="ksmSim.targetPegawai > ksmSisaPegawai" class="text-[11px] text-amber-700 mt-1">
+            Target dibatasi maksimal {{ formatNum(ksmSisaPegawai) }} pegawai (sisa yang belum KSM).
+          </p>
         </div>
       </div>
 
@@ -340,7 +395,8 @@
         <div class="p-4 rounded-[10px] border border-emerald-200 bg-emerald-50/50">
           <p class="text-[11px] font-semibold text-emerald-800">Potensi Penambahan Bade</p>
           <p class="text-xl font-bold text-emerald-700 mt-1">Rp {{ ksmPotensiTambahMiliar }} Miliar</p>
-          <p class="text-[11px] text-emerald-700">{{ formatNum(ksmSim.targetPegawai) }} pegawai × Rp {{ formatNum(ksmAvgBadeJuta) }} Juta</p>
+          <p class="text-[11px] text-emerald-700">{{ formatNum(effectiveTargetPegawai) }} pegawai × Rp {{ formatNum(ksmAvgBadeJuta) }} Juta</p>
+          <p class="text-[11px] text-emerald-700/80 mt-1">Asumsi: potensi dihitung menggunakan rata-rata Bade per pegawai existing.</p>
         </div>
       </div>
     </div>
@@ -475,6 +531,15 @@ import { useCbmStore } from '@/stores/cbm'
 import { useAuthStore } from '@/stores/auth'
 import { useUiStore } from '@/stores/ui'
 import StatusBadge from '@/components/StatusBadge.vue'
+import logoTni from '@/assets/Tentara Nasional Indonesia (TNI) Logo - Colored - zonalogo.com.svg'
+import logoTniAl from '@/assets/TNI Angkatan Laut (AL) Logo - Colored - zonalogo.com.svg'
+import logoTniAu from '@/assets/TNI Angkatan Udara (AU) Logo - Colored - zonalogo.com.svg'
+
+const institutionLogos = {
+  TNI_AL: logoTniAl,
+  TNI_AU: logoTniAu,
+  MABES_TNI: logoTni,
+}
 
 const router = useRouter()
 const cbm = useCbmStore()
@@ -531,12 +596,18 @@ const ksmAvgBadeJuta = computed(() => {
   return Number(((ksmSim.totalBadeMiliar * 1000) / ksmSim.pegawaiBooked).toFixed(1))
 })
 
+const activeTab = ref('layanan')
+
 const ksmSisaPegawai = computed(() =>
   Math.max(0, (cbm.existingPayroll || 0) - (ksmSim.pegawaiBooked || 0))
 )
 
+const effectiveTargetPegawai = computed(() =>
+  Math.min(Math.max(0, ksmSim.targetPegawai || 0), ksmSisaPegawai.value)
+)
+
 const ksmPotensiTambahMiliar = computed(() => {
-  const tambahJuta = (ksmSim.targetPegawai || 0) * ksmAvgBadeJuta.value
+  const tambahJuta = effectiveTargetPegawai.value * ksmAvgBadeJuta.value
   return (tambahJuta / 1000).toFixed(2)
 })
 

@@ -452,6 +452,14 @@ export const useCbmStore = defineStore('cbm', {
         this.addAuditLog(userName, 'UPDATE_SATKER', `Memperbarui satker ${this.satkers[idx].namaSatker}`)
       }
     },
+    deleteSatker(id, userName = 'System') {
+      const idx = this.satkers.findIndex((s) => s.id === Number(id))
+      if (idx === -1) return null
+      const [removed] = this.satkers.splice(idx, 1)
+      this.persist('cbm_satkers', this.satkers)
+      this.addAuditLog(userName, 'DELETE_SATKER', `Menghapus satker ${removed.namaSatker}`)
+      return removed
+    },
     addVendor(payload, userName = 'System') {
       const inst = this.institutions.find((i) => i.code === payload.institutionCode)
       const newVendor = {
@@ -464,6 +472,14 @@ export const useCbmStore = defineStore('cbm', {
       this.vendors.unshift(newVendor)
       this.persist('cbm_vendors', this.vendors)
       this.addAuditLog(userName, 'CREATE_VENDOR', `Menambahkan vendor ${newVendor.namaVendor}`)
+    },
+    deleteVendor(id, userName = 'System') {
+      const idx = this.vendors.findIndex((v) => v.id === Number(id))
+      if (idx === -1) return null
+      const [removed] = this.vendors.splice(idx, 1)
+      this.persist('cbm_vendors', this.vendors)
+      this.addAuditLog(userName, 'DELETE_VENDOR', `Menghapus vendor ${removed.namaVendor}`)
+      return removed
     },
     mapVendorFromApi(v) {
       const instCode = (v.institution && v.institution.code) || v.institution_code || 'MABES_TNI'

@@ -116,6 +116,13 @@
               <td class="py-2.5 px-2">{{ b.picMandiriName }}</td>
               <td class="py-2.5 px-3 text-center">
                 <div class="inline-flex items-center gap-1">
+                  <router-link
+                    :to="`/potensi/area-bisnis/${b.id}`"
+                    @click.stop
+                    class="px-2 py-1 rounded bg-slate-100 hover:bg-[#0055D4] hover:text-white text-[#003D79] text-[10px] font-semibold transition"
+                  >
+                    Detail
+                  </router-link>
                   <button
                     @click.stop="openEdit(b)"
                     class="px-2 py-1 rounded bg-[#003D79] text-white text-[10px] font-semibold hover:bg-[#0055D4]"
@@ -400,10 +407,14 @@
           <h3 class="text-[15px] font-bold text-[#003D79]">Hasil Import Excel</h3>
           <button @click="importSummary = null"><X class="w-4 h-4" /></button>
         </div>
-        <div class="grid grid-cols-2 gap-3 text-center">
-          <div class="p-3 rounded-lg bg-slate-50 border border-slate-200">
-            <p class="text-[11px] text-[#64748B] font-semibold">Berhasil Ditambahkan</p>
-            <p class="text-2xl font-bold text-emerald-600">{{ importSummary.added }}</p>
+        <div class="grid grid-cols-3 gap-2.5 text-center">
+          <div class="p-3 rounded-lg bg-emerald-50 border border-emerald-200">
+            <p class="text-[11px] text-emerald-700 font-semibold">Baru Ditambah</p>
+            <p class="text-2xl font-bold text-emerald-700">{{ importSummary.added }}</p>
+          </div>
+          <div class="p-3 rounded-lg bg-blue-50 border border-blue-200">
+            <p class="text-[11px] text-[#003D79] font-semibold">Diperbarui</p>
+            <p class="text-2xl font-bold text-[#003D79]">{{ importSummary.updated || 0 }}</p>
           </div>
           <div class="p-3 rounded-lg bg-slate-50 border border-slate-200">
             <p class="text-[11px] text-[#64748B] font-semibold">Dilewati</p>
@@ -639,6 +650,7 @@ async function handleImport(e) {
     }
 
     let added = 0
+    let updated = 0
     let skipped = 0
 
     for (const row of rows) {
@@ -663,22 +675,28 @@ async function handleImport(e) {
       const lat = latRaw !== null ? Number(latRaw) || -6.318 : -6.318
       const lng = lngRaw !== null ? Number(lngRaw) || 106.902 : 106.902
 
-      cbm.addBusinessArea(
-        {
-          namaUsaha: String(nama).trim(),
-          kategori,
-          area: String(area).trim(),
-          potensiProduk: String(potensiProduk).trim(),
-          picMandiriName: String(picMandiriName).trim(),
-          lat,
-          lng,
-        },
-        userName
-      )
-      added++
+      const namaStr = String(nama).trim()
+      const payload = {
+        namaUsaha: namaStr,
+        kategori,
+        area: String(area).trim(),
+        potensiProduk: String(potensiProduk).trim(),
+        picMandiriName: String(picMandiriName).trim(),
+        lat,
+        lng,
+      }
+
+      const existing = cbm.businessAreas.find((b) => b.namaUsaha.toLowerCase() === namaStr.toLowerCase())
+      if (existing) {
+        cbm.updateBusinessArea(existing.id, payload, userName)
+        updated++
+      } else {
+        cbm.addBusinessArea(payload, userName)
+        added++
+      }
     }
 
-    importSummary.value = { added, skipped }
+    importSummary.value = { added, updated, skipped }
   } catch (err) {
     ui.notify('Gagal mengimpor file: ' + err.message, 'error')
   } finally {

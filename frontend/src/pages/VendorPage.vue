@@ -41,23 +41,31 @@
         v-for="m in cbm.vendorMatraSummaries"
         :key="m.code"
         @click="matraFilter = matraFilter === m.code ? '' : m.code"
-        class="cursor-pointer bg-white rounded-[12px] border p-4 transition"
+        class="cursor-pointer bg-white rounded-xl border overflow-hidden shadow-xs transition"
         :class="matraFilter === m.code ? 'border-[#0055D4] ring-2 ring-blue-100' : 'border-slate-200 hover:border-slate-300'"
       >
-        <div class="flex items-center justify-between">
-          <span class="text-[14px] font-bold text-[#003D79]">{{ m.name }}</span>
-          <span v-if="m.newCount > 0" class="px-2 py-0.5 rounded-full bg-emerald-50 border border-emerald-200 text-emerald-700 text-[10px] font-bold">
+        <div
+          class="px-4 py-3 text-white flex items-center justify-between gap-2 bg-gradient-to-r"
+          :class="m.code === 'TNI_AL' ? 'from-[#0284C7] to-[#0EA5E9]' : m.code === 'TNI_AU' ? 'from-[#0D9488] to-[#14B8A6]' : 'from-[#0F172A] to-[#1E3A8A]'"
+        >
+          <div class="flex items-center gap-2 min-w-0">
+            <span class="w-7 h-7 rounded-lg bg-white/90 flex items-center justify-center shrink-0 p-0.5">
+              <img :src="institutionLogos[m.code] || logoTni" :alt="m.name" class="w-full h-full object-contain" />
+            </span>
+            <span class="text-[14px] font-bold truncate">{{ m.name }}</span>
+          </div>
+          <span v-if="m.newCount > 0" class="px-2 py-0.5 rounded-full bg-emerald-400/20 border border-emerald-200/40 text-white text-[11px] font-bold shrink-0">
             +{{ m.newCount }} New
           </span>
         </div>
-        <div class="grid grid-cols-2 gap-2 mt-3 text-[12px]">
+        <div class="grid grid-cols-2 gap-3 p-4">
           <div>
-            <p class="text-[11px] text-[#64748B]">Total Vendor</p>
-            <p class="font-bold text-[#0F172A]">{{ m.totalVendor }}</p>
+            <p class="text-xs font-medium text-slate-600">Total Vendor</p>
+            <p class="text-lg font-bold text-[#0F172A] mt-0.5 tabular-nums">{{ m.totalVendor }}</p>
           </div>
           <div>
-            <p class="text-[11px] text-[#64748B]">Potensi DPK</p>
-            <p class="font-bold text-[#0055D4]">Rp {{ m.potensiDpk }} M</p>
+            <p class="text-xs font-medium text-slate-600">Potensi DPK</p>
+            <p class="text-lg font-bold text-[#0055D4] mt-0.5 tabular-nums">Rp {{ m.potensiDpk }} M</p>
           </div>
         </div>
       </div>
@@ -119,7 +127,23 @@
               <td class="py-2.5 px-2">{{ v.existingBank }}</td>
               <td class="py-2.5 px-2 text-[#64748B] max-w-[180px] truncate">{{ v.potensiBisnis }}</td>
               <td class="py-2.5 px-2">{{ v.picMandiriName }}</td>
-              <td class="py-2.5 px-3"><span class="text-[#0055D4] font-semibold">Detail</span></td>
+              <td class="py-2.5 px-3" @click.stop>
+                <div class="inline-flex items-center gap-1.5">
+                  <router-link
+                    :to="`/potensi/vendor/${v.id}`"
+                    class="inline-flex items-center gap-1 px-2 py-1 rounded bg-slate-100 hover:bg-[#0055D4] hover:text-white text-[#003D79] text-[11px] font-semibold transition"
+                  >
+                    Detail
+                  </router-link>
+                  <button
+                    @click="deletingVendor = v"
+                    class="inline-flex items-center gap-1 px-2 py-1 rounded bg-slate-100 hover:bg-red-600 hover:text-white text-red-600 text-[11px] font-semibold transition"
+                    title="Hapus Vendor"
+                  >
+                    <Trash2 class="w-3 h-3" /> Hapus
+                  </button>
+                </div>
+              </td>
             </tr>
           </tbody>
         </table>
@@ -207,13 +231,66 @@
         </form>
       </div>
     </div>
+
+    <!-- Import Summary Modal -->
+    <div v-if="importSummary" class="fixed inset-0 z-50 flex items-center justify-center bg-slate-900/40 p-4">
+      <div class="bg-white rounded-[12px] border border-slate-200 w-full max-w-md p-5 space-y-3 text-[12px]">
+        <div class="flex items-center justify-between">
+          <h3 class="text-[15px] font-bold text-[#003D79]">Hasil Import Excel</h3>
+          <button @click="importSummary = null"><X class="w-4 h-4" /></button>
+        </div>
+        <div class="grid grid-cols-3 gap-2.5 text-center">
+          <div class="p-3 rounded-lg bg-emerald-50 border border-emerald-200">
+            <p class="text-[11px] text-emerald-700 font-semibold">Baru Ditambah</p>
+            <p class="text-2xl font-bold text-emerald-700">{{ importSummary.added }}</p>
+          </div>
+          <div class="p-3 rounded-lg bg-blue-50 border border-blue-200">
+            <p class="text-[11px] text-[#003D79] font-semibold">Diperbarui</p>
+            <p class="text-2xl font-bold text-[#003D79]">{{ importSummary.updated }}</p>
+          </div>
+          <div class="p-3 rounded-lg bg-slate-50 border border-slate-200">
+            <p class="text-[11px] text-[#64748B] font-semibold">Dilewati</p>
+            <p class="text-2xl font-bold text-amber-600">{{ importSummary.skipped }}</p>
+          </div>
+        </div>
+        <div class="flex justify-end">
+          <button @click="importSummary = null" class="px-4 py-2 rounded-lg bg-[#003D79] text-white text-[12px] font-semibold">Tutup</button>
+        </div>
+      </div>
+    </div>
+
+    <!-- Delete Confirmation Modal -->
+    <div v-if="deletingVendor" class="fixed inset-0 z-50 flex items-center justify-center bg-slate-900/40 p-4">
+      <div class="bg-white rounded-[12px] border border-slate-200 w-full max-w-sm p-5 space-y-3 text-[12px]">
+        <div class="flex items-center justify-between">
+          <h3 class="text-[15px] font-bold text-red-600">Hapus Vendor</h3>
+          <button @click="deletingVendor = null"><X class="w-4 h-4" /></button>
+        </div>
+        <p class="text-[#334155]">
+          Apakah Anda yakin ingin menghapus <strong>{{ deletingVendor.namaVendor }}</strong> ({{ deletingVendor.levelVendor }})? Tindakan ini tidak dapat dibatalkan.
+        </p>
+        <div class="flex justify-end gap-2 pt-1">
+          <button type="button" @click="deletingVendor = null" class="px-3.5 py-2 rounded-lg border border-slate-200 font-semibold">Batal</button>
+          <button type="button" @click="confirmDeleteVendor" class="px-4 py-2 rounded-lg bg-red-600 hover:bg-red-700 text-white font-semibold">Ya, Hapus</button>
+        </div>
+      </div>
+    </div>
     
   </div>
 </template>
 
 <script setup>
+import logoTni from '@/assets/Tentara Nasional Indonesia (TNI) Logo - Colored - zonalogo.com.svg'
+import logoTniAl from '@/assets/TNI Angkatan Laut (AL) Logo - Colored - zonalogo.com.svg'
+import logoTniAu from '@/assets/TNI Angkatan Udara (AU) Logo - Colored - zonalogo.com.svg'
+
+const institutionLogos = {
+  TNI_AL: logoTniAl,
+  TNI_AU: logoTniAu,
+  MABES_TNI: logoTni,
+}
 import { ref, reactive, computed, onMounted, watch } from 'vue'
-import { Plus, GitBranch, X, Upload, Download } from '@lucide/vue'
+import { Plus, GitBranch, X, Upload, Download, Trash2 } from '@lucide/vue'
 import { useCbmStore } from '@/stores/cbm'
 import { useAuthStore } from '@/stores/auth'
 import { useUiStore } from '@/stores/ui'
@@ -225,8 +302,10 @@ const ui = useUiStore()
 
 const showHierarchy = ref(true)
 const selectedVendor = ref(null)
+const deletingVendor = ref(null)
 const showAddModal = ref(false)
 const isImporting = ref(false)
+const importSummary = ref(null)
 const isExporting = ref(false)
 
 const matraFilter = ref('')
@@ -392,6 +471,7 @@ async function handleImport(e) {
     }
 
     let added = 0
+    let updated = 0
     let skipped = 0
 
     for (const row of rows) {
@@ -458,37 +538,54 @@ async function handleImport(e) {
       const nextActionRaw = pick(row, [colFor('Next Action')])
       const nextAction = nextActionRaw || 'Penjadwalan kunjungan awal'
 
-      cbm.addVendor(
-        {
-          namaVendor: String(nama).trim(),
-          institutionCode,
-          matraCodes: [institutionCode],
-          levelVendor,
-          jenisBelanja,
-          satkerName,
-          existingBank,
-          potensiBisnis,
-          estimasiDpkMiliar,
-          potensiPayroll,
-          produkExisting,
-          picVendorNama,
-          picVendorKontak,
-          picMandiriName,
-          status,
-          kendala,
-          nextAction,
-        },
-        userName
-      )
-      added++
+      const namaStr = String(nama).trim()
+      const payload = {
+        namaVendor: namaStr,
+        institutionCode,
+        matraCodes: [institutionCode],
+        levelVendor,
+        jenisBelanja,
+        satkerName,
+        existingBank,
+        potensiBisnis,
+        estimasiDpkMiliar,
+        potensiPayroll,
+        produkExisting,
+        picVendorNama,
+        picVendorKontak,
+        picMandiriName,
+        status,
+        kendala,
+        nextAction,
+      }
+
+      const existing = cbm.vendors.find((v) => v.namaVendor.toLowerCase() === namaStr.toLowerCase())
+      if (existing) {
+        Object.assign(existing, payload)
+        cbm.persist('cbm_vendors', cbm.vendors)
+        updated++
+      } else {
+        cbm.addVendor(payload, userName)
+        added++
+      }
     }
 
-    ui.notify(`Import selesai: ${added} vendor ditambahkan, ${skipped} baris dilewati`)
+    importSummary.value = { added, updated, skipped }
+    ui.notify(`Import selesai: ${added} baru, ${updated} diperbarui, ${skipped} dilewati`)
   } catch (err) {
     ui.notify('Gagal mengimpor file: ' + err.message)
   } finally {
     isImporting.value = false
     e.target.value = ''
   }
+}
+
+function confirmDeleteVendor() {
+  if (!deletingVendor.value) return
+  const target = deletingVendor.value
+  cbm.deleteVendor(target.id, auth.user?.name)
+  if (selectedVendor.value?.id === target.id) selectedVendor.value = null
+  deletingVendor.value = null
+  ui.notify(`Vendor "${target.namaVendor}" berhasil dihapus`)
 }
 </script>

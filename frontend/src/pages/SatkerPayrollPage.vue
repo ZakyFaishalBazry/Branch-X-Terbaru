@@ -93,9 +93,6 @@
         </div>
         <p class="text-2xl font-bold text-[#0055D4] mt-1">{{ formatNum(cbm.existingPayroll) }}</p>
         <p class="text-[11px] text-[#64748B]">{{ cbm.payrollPenetrationPct }}% dari total personel</p>
-        <p class="text-[10px] text-[#64748B] mt-1 truncate" :title="mandiriPreviewTitle">
-          {{ mandiriPreview }}
-        </p>
         <p class="text-[10px] font-semibold text-[#0055D4] mt-1">
           {{ filters.onlyMandiri ? '✓ Filter aktif (klik untuk reset)' : 'Klik untuk lihat di tabel →' }}
         </p>
@@ -124,15 +121,26 @@
           v-for="inst in cbm.institutionSummaries"
           :key="inst.code"
           @click="filters.institution = filters.institution === inst.code ? '' : inst.code"
-          class="cursor-pointer bg-white rounded-[12px] border p-4 transition"
+          class="cursor-pointer bg-white rounded-xl border overflow-hidden shadow-xs transition"
           :class="filters.institution === inst.code ? 'border-[#0055D4] ring-2 ring-blue-100' : 'border-slate-200 hover:border-slate-300'"
         >
-          <div class="flex items-center justify-between">
-            <span class="text-[14px] font-bold text-[#003D79]">{{ inst.name }}</span>
-            <span class="text-[11px] text-[#64748B]">{{ inst.totalSatker }} Satker</span>
+          <div
+            class="px-4 py-3 text-white flex items-center justify-between gap-2 bg-gradient-to-r"
+            :class="inst.code === 'TNI_AL' ? 'from-[#0284C7] to-[#0EA5E9]' : inst.code === 'TNI_AU' ? 'from-[#0D9488] to-[#14B8A6]' : 'from-[#0F172A] to-[#1E3A8A]'"
+          >
+            <div class="flex items-center gap-2 min-w-0">
+              <span class="w-7 h-7 rounded-lg bg-white/90 flex items-center justify-center shrink-0 p-0.5">
+                <img :src="institutionLogos[inst.code] || logoTni" :alt="inst.name" class="w-full h-full object-contain" />
+              </span>
+              <div class="min-w-0">
+                <span class="text-[14px] font-bold block truncate">{{ inst.name }}</span>
+                <p class="text-[11px] text-white/80">{{ formatNum(inst.totalPersonel) }} Personel</p>
+              </div>
+            </div>
+            <span class="text-[11px] font-semibold bg-white/15 px-2 py-0.5 rounded-full shrink-0">{{ inst.totalSatker }} Satker</span>
           </div>
-          <p class="text-[11px] text-[#64748B] mt-0.5">{{ formatNum(inst.totalPersonel) }} Personel</p>
-          <div class="mt-3">
+          <div class="p-4">
+          <div>
             <div class="flex justify-between text-[11px] mb-1">
               <span class="text-[#64748B]">Payroll Mandiri</span>
               <span class="font-bold text-[#0F172A]">{{ inst.penetrasiPct }}%</span>
@@ -159,6 +167,7 @@
             </div>
           </div>
           <p class="text-[11px] font-semibold text-[#0055D4] mt-2.5">{{ inst.strategyFocus }}</p>
+          </div>
         </div>
     </div>
 
@@ -207,11 +216,6 @@
             class="w-full pl-8 pr-3 py-2 rounded-[10px] border border-slate-200 text-[12px] focus:outline-none focus:border-[#0055D4]"
           />
         </div>
-        <select v-model="filters.secondAccount" class="px-3 py-2 rounded-[10px] border border-slate-200 text-[12px] bg-white">
-          <option value="">Semua Satker</option>
-          <option value="ya">Punya Second Account</option>
-          <option value="tidak">Tanpa Second Account</option>
-        </select>
       </div>
 
       <!-- Table -->
@@ -286,6 +290,13 @@
                   >
                     <Eye class="w-3 h-3" /> Detail
                   </router-link>
+                  <button
+                    @click="deletingSatker = s"
+                    class="inline-flex items-center gap-1 px-2 py-1 rounded bg-slate-100 hover:bg-red-600 hover:text-white text-red-600 text-[11px] font-semibold transition"
+                    title="Hapus Satker"
+                  >
+                    <Trash2 class="w-3 h-3" /> Hapus
+                  </button>
                 </div>
               </td>
             </tr>
@@ -569,13 +580,39 @@
         </div>
       </div>
     </div>
+
+    <!-- Delete Confirmation Modal -->
+    <div v-if="deletingSatker" class="fixed inset-0 z-50 flex items-center justify-center bg-slate-900/40 p-4">
+      <div class="bg-white rounded-[12px] border border-slate-200 w-full max-w-sm p-5 space-y-3 text-[12px]">
+        <div class="flex items-center justify-between">
+          <h3 class="text-[15px] font-bold text-red-600">Hapus Satker</h3>
+          <button @click="deletingSatker = null"><X class="w-4 h-4" /></button>
+        </div>
+        <p class="text-[#334155]">
+          Apakah Anda yakin ingin menghapus <strong>{{ deletingSatker.namaSatker }}</strong> ({{ deletingSatker.kodeSatker }})? Tindakan ini tidak dapat dibatalkan.
+        </p>
+        <div class="flex justify-end gap-2 pt-1">
+          <button type="button" @click="deletingSatker = null" class="px-3.5 py-2 rounded-lg border border-slate-200 font-semibold">Batal</button>
+          <button type="button" @click="confirmDeleteSatker" class="px-4 py-2 rounded-lg bg-red-600 hover:bg-red-700 text-white font-semibold">Ya, Hapus</button>
+        </div>
+      </div>
+    </div>
   </div>
 </template>
 
 <script setup>
+import logoTni from '@/assets/Tentara Nasional Indonesia (TNI) Logo - Colored - zonalogo.com.svg'
+import logoTniAl from '@/assets/TNI Angkatan Laut (AL) Logo - Colored - zonalogo.com.svg'
+import logoTniAu from '@/assets/TNI Angkatan Udara (AU) Logo - Colored - zonalogo.com.svg'
+
+const institutionLogos = {
+  TNI_AL: logoTniAl,
+  TNI_AU: logoTniAu,
+  MABES_TNI: logoTni,
+}
 import { ref, reactive, computed, watch } from 'vue'
 import { useRoute } from 'vue-router'
-import { Plus, Upload, Download, Search, Eye, X, Pencil } from '@lucide/vue'
+import { Plus, Upload, Download, Search, Eye, X, Pencil, Trash2 } from '@lucide/vue'
 import { useCbmStore } from '@/stores/cbm'
 import { useAuthStore } from '@/stores/auth'
 import { useUiStore } from '@/stores/ui'
@@ -624,6 +661,7 @@ const perPage = 8
 const selectedSatker = ref(null)
 const showAddModal = ref(false)
 const showEditModal = ref(false)
+const deletingSatker = ref(null)
 const importSummary = ref(null)
 const editForm = reactive({
   id: null,
@@ -815,6 +853,19 @@ function submitEditSatker() {
   }
   ui.notify('Data satker berhasil diperbarui')
   showEditModal.value = false
+}
+
+function confirmDeleteSatker() {
+  if (!deletingSatker.value) return
+  const target = deletingSatker.value
+  cbm.deleteSatker(target.id, auth.user?.name)
+  if (selectedSatker.value?.id === target.id) selectedSatker.value = null
+  if (showEditModal.value && editForm.id === target.id) showEditModal.value = false
+  deletingSatker.value = null
+  if (page.value > totalPages.value) {
+    page.value = Math.max(1, totalPages.value)
+  }
+  ui.notify(`Satker "${target.namaSatker}" berhasil dihapus`)
 }
 
 function handleExport() {
