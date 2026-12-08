@@ -80,13 +80,28 @@
         <p class="text-[11px] font-semibold text-[#64748B]">Total Personel</p>
         <p class="text-2xl font-bold text-[#0F172A] mt-1">{{ formatNum(cbm.totalPersonel) }}</p>
       </div>
-      <div class="bg-white rounded-[12px] border border-slate-200 p-4">
-        <p class="text-[11px] font-semibold text-[#64748B]">Payroll di Mandiri</p>
+      <div
+        @click="toggleMandiriFilter"
+        class="cursor-pointer bg-white rounded-[12px] border p-4 transition"
+        :class="filters.onlyMandiri ? 'border-[#0055D4] ring-2 ring-blue-100' : 'border-slate-200 hover:border-blue-300'"
+      >
+        <div class="flex items-center justify-between">
+          <p class="text-[11px] font-semibold text-[#64748B]">Payroll di Mandiri</p>
+          <span class="px-1.5 py-0.5 rounded bg-blue-50 text-[#003D79] text-[10px] font-bold">
+            {{ mandiriSatkers.length }} Satker
+          </span>
+        </div>
         <p class="text-2xl font-bold text-[#0055D4] mt-1">{{ formatNum(cbm.existingPayroll) }}</p>
         <p class="text-[11px] text-[#64748B]">{{ cbm.payrollPenetrationPct }}% dari total personel</p>
+        <p class="text-[10px] text-[#64748B] mt-1 truncate" :title="mandiriPreviewTitle">
+          {{ mandiriPreview }}
+        </p>
+        <p class="text-[10px] font-semibold text-[#0055D4] mt-1">
+          {{ filters.onlyMandiri ? '✓ Filter aktif (klik untuk reset)' : 'Klik untuk lihat di tabel →' }}
+        </p>
       </div>
       <div
-        @click="filters.onlyBankLain = !filters.onlyBankLain"
+        @click="toggleBankLainFilter"
         class="cursor-pointer bg-white rounded-[12px] border p-4 transition"
         :class="filters.onlyBankLain ? 'border-amber-500 ring-2 ring-amber-100' : 'border-slate-200 hover:border-amber-300'"
       >
@@ -97,9 +112,6 @@
           </span>
         </div>
         <p class="text-2xl font-bold text-amber-600 mt-1">{{ formatNum(cbm.potensiPayrollBaru) }}</p>
-        <p class="text-[10px] text-[#64748B] mt-1 truncate" :title="nonMandiriPreviewTitle">
-          {{ nonMandiriPreview }}
-        </p>
         <p class="text-[10px] font-semibold text-[#0055D4] mt-1">
           {{ filters.onlyBankLain ? '✓ Filter aktif (klik untuk reset)' : 'Klik untuk lihat di tabel →' }}
         </p>
@@ -581,6 +593,7 @@ const filters = reactive({
   prioritas: '',
   givStatus: '',
   picId: '',
+  onlyMandiri: false,
   onlyBankLain: false,
   search: '',
 })
@@ -655,6 +668,34 @@ const givChartOptions = {
 
 const newSatkers = computed(() => cbm.satkers.filter((s) => s.isNew))
 
+const mandiriSatkers = computed(() =>
+  cbm.satkers
+    .filter((s) => (s.payrollBank || 'Mandiri') === 'Mandiri')
+    .sort((a, b) => (Number(b.jumlahPersonel) || 0) - (Number(a.jumlahPersonel) || 0))
+)
+const mandiriPreview = computed(() => {
+  if (!mandiriSatkers.value.length) return 'Belum ada satker Payroll Mandiri'
+  const top = mandiriSatkers.value
+    .slice(0, 3)
+    .map((s) => `${s.namaSatker} (${formatNum(s.jumlahPersonel)})`)
+    .join(', ')
+  const rest = mandiriSatkers.value.length - 3
+  return rest > 0 ? `${top}, +${rest} lainnya` : top
+})
+const mandiriPreviewTitle = computed(() =>
+  mandiriSatkers.value.map((s) => `${s.namaSatker} (${formatNum(s.jumlahPersonel)})`).join(', ')
+)
+
+function toggleMandiriFilter() {
+  filters.onlyMandiri = !filters.onlyMandiri
+  if (filters.onlyMandiri) filters.onlyBankLain = false
+}
+
+function toggleBankLainFilter() {
+  filters.onlyBankLain = !filters.onlyBankLain
+  if (filters.onlyBankLain) filters.onlyMandiri = false
+}
+
 const nonMandiriSatkers = computed(() =>
   cbm.satkers
     .filter((s) => (s.payrollBank || 'Mandiri') !== 'Mandiri')
@@ -676,6 +717,7 @@ const nonMandiriPreviewTitle = computed(() =>
 const filteredSatkers = computed(() => {
   return cbm.satkers
     .filter((s) => {
+      if (filters.onlyMandiri && (s.payrollBank || 'Mandiri') !== 'Mandiri') return false
       if (filters.onlyBankLain && (s.payrollBank || 'Mandiri') === 'Mandiri') return false
       if (filters.institution && s.institutionCode !== filters.institution) return false
       if (filters.status && s.status !== filters.status) return false
