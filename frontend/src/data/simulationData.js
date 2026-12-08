@@ -1,4 +1,4 @@
-﻿// Data Simulasi Terpadu — Cilangkap Business Management (CBM)
+// Data Simulasi Terpadu — Cilangkap Business Management (CBM)
 // Seluruh data bersifat fiktif untuk keperluan prototipe alur kerja perbankan internal.
 
 export const SIMULATION_USERS = [
@@ -68,6 +68,28 @@ export const SIMULATION_USERS = [
     operationalAvailable: true,
     isActive: true,
   },
+  {
+    id: 7,
+    name: 'Budi Santoso',
+    email: 'budi.rm@mandiricilangkap.sim',
+    role: 'rm_sales',
+    roleLabel: 'RM / Sales',
+    initials: 'BS',
+    jabatan: 'Relationship Manager Institutional',
+    operationalAvailable: true,
+    isActive: true,
+  },
+  {
+    id: 8,
+    name: 'Citra Lestari',
+    email: 'citra.rm@mandiricilangkap.sim',
+    role: 'rm_sales',
+    roleLabel: 'RM / Sales',
+    initials: 'CL',
+    jabatan: 'Relationship Manager Retail & Payroll',
+    operationalAvailable: true,
+    isActive: true,
+  },
 ]
 
 export const INSTITUTIONS = [
@@ -125,6 +147,15 @@ export const INITIAL_PRODUCTS = [
   { id: 7, code: 'CC', name: 'Kartu Kredit', unitType: 'count', target: 200, actual: 150, actualPrev: 147, weightPercent: 5, maxScoreCap: 100, isCredit: true, requiresValidation: true },
 ]
 
+const PIC_POOL = [
+  { id: 2, name: 'Rizky Maulana' },
+  { id: 3, name: 'Andi Nugroho' },
+  { id: 4, name: 'Dimas Saputra' },
+  { id: 5, name: 'Sari Rahmawati' },
+  { id: 7, name: 'Budi Santoso' },
+  { id: 8, name: 'Citra Lestari' },
+]
+
 const DATA_1_TNI_AU = [
   ['DISKOMLEKAU', 'BRI', 'Mandiri', 152],
   ['DENMA MABESAU', 'BRI', 'Mandiri', 844],
@@ -173,13 +204,13 @@ const DATA_1_TNI_AU = [
   payrollVerified: true,
   tunkinVerified: true,
   givAvailable: true,
-  picMandiriId: 3,
-  picMandiriName: 'Andi Nugroho',
+  picMandiriId: PIC_POOL[i % PIC_POOL.length].id,
+  picMandiriName: PIC_POOL[i % PIC_POOL.length].name,
   prioritas: tBank === 'Mandiri' ? 'High' : 'Medium',
   status: tBank === 'Mandiri' ? 'On Track' : 'Follow Up',
   estimasiDpkMiliar: Number((jumlah * 0.015).toFixed(1)),
-  lastMeeting: '2026-11-24',
-  lastVisitAt: tBank === 'Mandiri' ? '2026-11-24 10:00' : null,
+  lastMeeting: '2026-12-05',
+  lastVisitAt: (i % 6 === 0 && i < 24) || (i % 6 === 1 && i < 14) || (i % 6 === 2 && i < 8) ? '2026-12-05 10:00' : (tBank === 'Mandiri' ? '2026-11-24 10:00' : null),
   visitHistory: tBank === 'Mandiri' ? [{ id: 1000 + i, timestamp: '2026-11-24 10:00', user: 'Andi Nugroho' }] : [],
   nextAction: tBank === 'Mandiri'
     ? `Pertahankan Tunkin Mandiri & tawarkan alih Payroll dari ${pBank}`
@@ -256,13 +287,15 @@ const DATA_2_MABES_TNI = [
   payrollVerified: bank === 'Mandiri',
   tunkinVerified: false,
   givAvailable: bank === 'Mandiri',
-  picMandiriId: 2,
-  picMandiriName: 'Rizky Maulana',
+  picMandiriId: PIC_POOL[(i + 2) % PIC_POOL.length].id,
+  picMandiriName: PIC_POOL[(i + 2) % PIC_POOL.length].name,
   prioritas: bank === 'Mandiri' ? 'High' : 'Medium',
   status: bank === 'Mandiri' ? 'On Track' : 'Follow Up',
   estimasiDpkMiliar: Number((jumlah * 0.015).toFixed(1)),
-  lastMeeting: '2026-11-20',
-  lastVisitAt: bank === 'Mandiri' && i < 5 ? '2026-11-20 11:00' : (bank === 'Mandiri' && i < 10 ? '2026-10-10 14:00' : null),
+  lastMeeting: '2026-12-06',
+  lastVisitAt: ((i + 2) % 6 === 0 && i < 36) || ((i + 2) % 6 === 1 && i < 26) || ((i + 2) % 6 === 3 && i < 16) || ((i + 2) % 6 === 4 && i < 10)
+    ? '2026-12-06 11:00'
+    : (bank === 'Mandiri' && i < 5 ? '2026-11-20 11:00' : (bank === 'Mandiri' && i < 10 ? '2026-10-10 14:00' : null)),
   visitHistory: bank === 'Mandiri' && i < 5 ? [{ id: 2000 + i, timestamp: '2026-11-20 11:00', user: 'Rizky Maulana' }] : [],
   nextAction: bank === 'Mandiri'
     ? 'Verifikasi cakupan Payroll & Tunkin Mandiri serta cross-selling konsumer'

@@ -1,69 +1,115 @@
 <template>
   <div class="space-y-4">
-    <!-- Header + Import/Export -->
-    <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+    <!-- Top Header & Actions -->
+    <div class="flex flex-col lg:flex-row lg:items-center justify-between gap-3">
       <div>
-        <h2 class="text-[18px] font-bold text-[#0F172A]">Monitoring Visit — RM Dashboard</h2>
-        <p class="text-[12px] text-[#64748B]">
-          Catat kunjungan satker dalam 1 klik. Urutan otomatis dari prioritas tertinggi.
+        <h2 class="text-[20px] font-bold text-[#0F172A] tracking-tight">Monitoring Visit · Area</h2>
+        <p class="text-[12px] text-[#64748B] mt-0.5">
+          Periode rencana: {{ currentMonthLabel }} · Status dihitung hingga hari ini.
         </p>
       </div>
-      <div class="flex items-center gap-2">
+      <div class="flex flex-wrap items-center gap-2 shrink-0">
+  <div class="inline-flex items-center justify-between rounded-xl border border-slate-200 bg-white px-2 py-1">
+    <button
+      type="button"
+      aria-label="Bulan sebelumnya"
+      class="text-slate-400 transition hover:text-slate-700"
+      @click="changeMonth(-1)"
+    >
+      ‹
+    </button>
+
+    <span class="mx-5 text-sm font-semibold text-slate-700">
+      {{ currentMonthLabel }}
+    </span>
+
+    <button
+      type="button"
+      aria-label="Bulan berikutnya"
+      class="text-slate-400 transition hover:text-slate-700"
+      @click="changeMonth(1)"
+    >
+      ›
+    </button>
+  </div>
         <label
           v-if="auth.canImportExport"
-          class="cursor-pointer inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg border border-slate-200 bg-white hover:bg-slate-50 text-[12px] font-semibold text-[#0F172A] transition"
+          class="cursor-pointer inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg border border-slate-200 bg-white hover:bg-slate-50 text-[12px] font-semibold text-[#0F172A] transition shadow-xs"
         >
           <Upload class="w-3.5 h-3.5 text-[#003D79]" />
-          Import
+          Import Excel
           <input type="file" accept=".xlsx,.xls,.csv" class="hidden" @change="handleImport" />
         </label>
         <button
           v-if="auth.canImportExport"
           @click="handleExport"
-          class="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg border border-slate-200 bg-white hover:bg-slate-50 text-[12px] font-semibold text-[#0F172A] transition"
+          class="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg border border-slate-200 bg-white hover:bg-slate-50 text-[12px] font-semibold text-[#0F172A] transition shadow-xs"
         >
           <Download class="w-3.5 h-3.5 text-[#003D79]" />
-          Export
+          Export Excel
         </button>
       </div>
     </div>
 
-    <!-- Quick Check-In (1 Inputan) + Progress Bulan Ini -->
-    <div class="grid grid-cols-1 lg:grid-cols-12 gap-4">
-      <form
-        @submit.prevent="submitQuickVisit"
-        class="lg:col-span-8 bg-white rounded-[12px] border border-slate-200 p-4 flex flex-col sm:flex-row sm:items-center gap-2.5"
-      >
-        <div class="flex-1">
-          <input
-            v-model="quickSatkerName"
-            list="rm-satker-list"
-            placeholder="Ketik atau pilih nama satker untuk check-in cepat..."
-            class="w-full px-3 py-2 rounded-lg border border-slate-200 text-[12px] focus:outline-none focus:border-[#0055D4]"
-          />
-          <datalist id="rm-satker-list">
-            <option v-for="s in cbm.satkers" :key="s.id" :value="s.namaSatker" />
-          </datalist>
+    <!-- 4 Summary KPI Cards -->
+    <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-3.5">
+      <div class="bg-white rounded-[14px] border border-slate-200/80 p-4 shadow-xs flex items-start justify-between gap-3">
+        <div>
+          <p class="text-[12px] text-[#64748B]">Kunjungan bulan ini</p>
+          <p class="text-[24px] font-bold text-[#0F172A] leading-tight mt-1.5">
+            {{ visitedThisMonthCount }} / {{ cbm.satkers.length }}
+          </p>
+          <p class="text-[11px] font-semibold text-emerald-600 mt-1.5">
+            {{ monthlyProgressPct }}% dari target bulan ini
+          </p>
         </div>
-        <button
-          type="submit"
-          :disabled="!quickSatkerName.trim()"
-          class="inline-flex items-center justify-center gap-1.5 px-4 py-2 rounded-lg bg-[#003D79] hover:bg-[#0055D4] disabled:opacity-40 text-white text-[12px] font-semibold transition shrink-0 cursor-pointer"
-        >
-          <Check class="w-4 h-4" /> Done Kunjungan
-        </button>
-      </form>
+        <div class="w-9 h-9 rounded-full bg-blue-50 text-[#0055D4] flex items-center justify-center shrink-0">
+          <UserCheck class="w-4 h-4" />
+        </div>
+      </div>
 
-      <div class="lg:col-span-4 bg-white rounded-[12px] border border-slate-200 p-4 flex flex-col justify-center">
-        <div class="flex items-center justify-between text-[12px] mb-1.5">
-          <span class="font-semibold text-[#64748B]">Target {{ currentMonthLabel }}</span>
-          <span class="font-bold text-[#003D79]">{{ visitedThisMonthCount }} / {{ cbm.satkers.length }} ({{ monthlyProgressPct }}%)</span>
+      <div class="bg-white rounded-[14px] border border-slate-200/80 p-4 shadow-xs flex items-start justify-between gap-3">
+        <div>
+          <p class="text-[12px] text-[#64748B]">Prioritas tinggi · &gt; 3 bulan</p>
+          <p class="text-[24px] font-bold text-[#0F172A] leading-tight mt-1.5">
+            {{ counts.red }}
+          </p>
+          <p class="text-[11px] font-semibold text-rose-600 mt-1.5">
+            Perlu segera dijadwalkan
+          </p>
         </div>
-        <div class="w-full h-2 bg-slate-100 rounded-full overflow-hidden">
-          <div
-            class="h-full bg-emerald-500 rounded-full transition-all duration-300"
-            :style="{ width: monthlyProgressPct + '%' }"
-          ></div>
+        <div class="w-9 h-9 rounded-full bg-rose-50 text-rose-600 flex items-center justify-center shrink-0">
+          <AlertCircle class="w-4 h-4" />
+        </div>
+      </div>
+
+      <div class="bg-white rounded-[14px] border border-slate-200/80 p-4 shadow-xs flex items-start justify-between gap-3">
+        <div>
+          <p class="text-[12px] text-[#64748B]">Prioritas sedang · 1–3 bln</p>
+          <p class="text-[24px] font-bold text-[#0F172A] leading-tight mt-1.5">
+            {{ counts.yellow }}
+          </p>
+          <p class="text-[11px] font-semibold text-amber-600 mt-1.5">
+            Rencanakan kunjungan
+          </p>
+        </div>
+        <div class="w-9 h-9 rounded-full bg-amber-50 text-amber-600 flex items-center justify-center shrink-0">
+          <Clock class="w-4 h-4" />
+        </div>
+      </div>
+
+      <div class="bg-white rounded-[14px] border border-slate-200/80 p-4 shadow-xs flex items-start justify-between gap-3">
+        <div>
+          <p class="text-[12px] text-[#64748B]">Terkini · &lt; 1 bulan</p>
+          <p class="text-[24px] font-bold text-[#0F172A] leading-tight mt-1.5">
+            {{ counts.green }}
+          </p>
+          <p class="text-[11px] font-semibold text-emerald-600 mt-1.5">
+            Hubungan tetap terjaga
+          </p>
+        </div>
+        <div class="w-9 h-9 rounded-full bg-emerald-50 text-emerald-600 flex items-center justify-center shrink-0">
+          <Check class="w-4 h-4" />
         </div>
       </div>
     </div>
@@ -299,7 +345,7 @@
 
 <script setup>
 import { ref, computed, watch } from 'vue'
-import { Search, Check, History, X, Upload, Download } from '@lucide/vue'
+import { Search, Check, History, X, Upload, Download, ChevronLeft, ChevronRight, AlertCircle, Clock, UserCheck } from '@lucide/vue'
 import { useCbmStore } from '@/stores/cbm'
 import { useAuthStore } from '@/stores/auth'
 import { useUiStore } from '@/stores/ui'
@@ -323,16 +369,27 @@ const importSummary = ref(null)
 const undoBanner = ref(null)
 let undoTimer = null
 
+const selectedMonth = ref(new Date())
+
 const currentMonthLabel = computed(() =>
-  new Date().toLocaleDateString('id-ID', { month: 'long', year: 'numeric' })
+  selectedMonth.value.toLocaleDateString('id-ID', {
+    month: 'long',
+    year: 'numeric',
+  }),
 )
+
+function changeMonth(amount) {
+  const next = new Date(selectedMonth.value)
+  next.setMonth(next.getMonth() + amount)
+  selectedMonth.value = next
+}
 
 const satkerRows = computed(() => {
   const priorityOrder = { red: 0, yellow: 1, gray: 2, green: 3 }
   return cbm.satkers
     .map((satker) => ({
       satker,
-      visit: cbm.getSatkerVisitStatus(satker),
+      visit: cbm.getSatkerVisitStatus(satker, selectedMonth.value),
     }))
     .sort((a, b) => priorityOrder[a.visit.color] - priorityOrder[b.visit.color])
 })

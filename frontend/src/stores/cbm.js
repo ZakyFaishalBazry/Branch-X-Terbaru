@@ -188,12 +188,15 @@ export const useCbmStore = defineStore('cbm', {
   },
 
   actions: {
-    getSatkerVisitStatus(satker) {
+    getSatkerVisitStatus(satker, refDate = new Date()) {
       const isNonPayroll = (satker.payrollBank || 'Mandiri') !== 'Mandiri'
       const lastVisit = satker.lastVisitAt || null
-      const now = new Date()
-      const currentMonth = now.toISOString().slice(0, 7)
-      const visitedThisMonth = Boolean(lastVisit && lastVisit.slice(0, 7) === currentMonth)
+      const now = refDate instanceof Date ? refDate : new Date(refDate)
+      const currentMonth = `${now.getFullYear()}-${String(now.getMonth() + 1).padStart(2, '0')}`
+      const history = Array.isArray(satker.visitHistory) ? satker.visitHistory : []
+      const visitedThisMonth =
+        history.some((h) => h.timestamp && h.timestamp.slice(0, 7) === currentMonth) ||
+        Boolean(lastVisit && lastVisit.slice(0, 7) === currentMonth)
 
       let diffDays = null
       if (lastVisit) {

@@ -27,16 +27,16 @@
 
       <div class="bg-white rounded-lg border border-slate-200/90 p-4">
         <div class="flex items-center justify-between text-slate-500">
-          <span class="text-xs font-medium">Realisasi Akuisisi</span>
-          <HandCoins class="w-4 h-4 text-[#003D79]" />
+          <span class="text-xs font-medium">Realisasi Kunjungan Bulan Ini</span>
+          <CheckCircle2 class="w-4 h-4 text-[#003D79]" />
         </div>
         <div class="mt-2 flex items-baseline gap-2 tabular-nums">
           <span class="text-2xl font-bold text-[#00254D]">
-            {{ cbm.acquisitionStats.converted }} / {{ cbm.acquisitionStats.total }}
+            {{ visitStats.visited }} / {{ visitStats.total }}
           </span>
-          <span class="text-xs font-semibold text-[#0055D4]">{{ cbm.acquisitionStats.conversionRate }}%</span>
+          <span class="text-xs font-semibold text-[#0055D4]">{{ visitStats.pct }}%</span>
         </div>
-        <p class="mt-1 text-[11px] text-slate-400">Leads terkonversi periode berjalan</p>
+        <p class="mt-1 text-[11px] text-slate-400">Satker dikunjungi bulan berjalan</p>
       </div>
     </section>
 
@@ -116,9 +116,17 @@
           <span class="text-[11px] font-semibold text-[#003D79]">{{ picPerformance.length }} PIC</span>
         </div>
         <div class="space-y-2.5 max-h-[380px] overflow-y-auto pr-1">
-          <div v-for="pic in picPerformance" :key="pic.name" class="p-3 rounded-lg border border-slate-200 bg-slate-50/60 space-y-2 text-xs">
+          <div v-for="(pic, idx) in picPerformance" :key="pic.name" class="p-3 rounded-lg border border-slate-200 bg-slate-50/60 space-y-2 text-xs">
             <div class="flex items-center justify-between">
-              <span class="font-bold text-[#00254D]">{{ pic.name }}</span>
+              <div class="flex items-center gap-2">
+                <span
+                  class="w-5 h-5 rounded-full flex items-center justify-center text-[10px] font-bold shrink-0"
+                  :class="idx === 0 ? 'bg-[#FFCA08] text-[#00254D]' : idx === 1 ? 'bg-slate-300 text-slate-800' : idx === 2 ? 'bg-amber-200 text-amber-900' : 'bg-slate-200 text-slate-600'"
+                >
+                  #{{ idx + 1 }}
+                </span>
+                <span class="font-bold text-[#00254D]">{{ pic.name }}</span>
+              </div>
               <span class="px-2 py-0.5 rounded bg-blue-50 text-[#003D79] text-[10px] font-semibold">{{ pic.totalSatker }} Satker</span>
             </div>
             <div class="grid grid-cols-2 gap-2 text-[11px]">
@@ -473,9 +481,21 @@ const cbm = useCbmStore()
 const auth = useAuthStore()
 const ui = useUiStore()
 
-// Kinerja PIC Mandiri (data real dari cbm.satkers)
+const visitStats = computed(() => {
+  const total = cbm.satkers.length
+  const visited = cbm.satkers.filter((s) => cbm.getSatkerVisitStatus(s).visitedThisMonth).length
+  const pct = total > 0 ? Math.round((visited / total) * 100) : 0
+  return { total, visited, pct }
+})
+
+// Kinerja PIC Mandiri — Ranking (minimal 4 PIC dari daftar RM/Sales & CS + data real satker)
 const picPerformance = computed(() => {
   const map = new Map()
+  for (const u of auth.usersList) {
+    if (u.role === 'rm_sales' || u.role === 'teller_cs') {
+      map.set(u.name, { name: u.name, totalSatker: 0, totalPersonel: 0, payrollMandiri: 0, visitedThisMonth: 0 })
+    }
+  }
   for (const s of cbm.satkers) {
     const name = s.picMandiriName || 'Belum Ditugaskan'
     if (!map.has(name)) {
@@ -496,7 +516,7 @@ const picPerformance = computed(() => {
       ...p,
       visitPct: p.totalSatker > 0 ? Math.round((p.visitedThisMonth / p.totalSatker) * 100) : 0,
     }))
-    .sort((a, b) => b.totalSatker - a.totalSatker)
+    .sort((a, b) => b.totalPersonel - a.totalPersonel || b.payrollMandiri - a.payrollMandiri || b.visitPct - a.visitPct)
 })
 
 // Kalkulator Potensi Baki Debet (Bade) Kredit KSM
