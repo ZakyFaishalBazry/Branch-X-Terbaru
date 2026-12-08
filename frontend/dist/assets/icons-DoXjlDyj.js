@@ -1,4 +1,4 @@
-import{j as q,h as z}from"./vue-vendor-CYHV0EaS.js";/**
+import{j as q,h as z}from"./vue-vendor-DOQ5vO3V.js";/**
  * @license @lucide/vue v1.84.0 - ISC
  *
  * This source code is licensed under the ISC license.

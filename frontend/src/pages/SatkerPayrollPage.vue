@@ -57,6 +57,25 @@
           AL: {{ cbm.institutionSummaries[0]?.totalSatker || 0 }} • AU: {{ cbm.institutionSummaries[1]?.totalSatker || 0 }} • Mabes: {{ cbm.institutionSummaries[2]?.totalSatker || 0 }}
         </p>
       </div>
+      <div
+        v-if="cbm.satkers.filter((s) => (s.secondAccountCount || 0) > 0).length > 0"
+        class="bg-white rounded-[12px] border border-amber-200 p-4"
+      >
+        <div class="flex items-center justify-between">
+          <p class="text-[11px] font-semibold text-amber-700">Second Account</p>
+          <p class="text-[12px] font-bold text-amber-600">{{ cbm.satkers.filter((s) => (s.secondAccountCount || 0) > 0).length }} Satker</p>
+        </div>
+        <p class="text-[10px] text-amber-600 mt-1">
+          {{ cbm.satkers.filter((s) => (s.secondAccountCount || 0) > 0).length }} satker masih memiliki potensi second account
+        </p>
+        <div class="w-full h-1.5 bg-amber-100 rounded-full overflow-hidden flex mt-2">
+          <div
+            class="h-full"
+            :style="secondAccountWidth"
+            :title="secondAccountTitle"
+          ></div>
+        </div>
+      </div>
       <div class="bg-white rounded-[12px] border border-slate-200 p-4">
         <p class="text-[11px] font-semibold text-[#64748B]">Total Personel</p>
         <p class="text-2xl font-bold text-[#0F172A] mt-1">{{ formatNum(cbm.totalPersonel) }}</p>
@@ -66,10 +85,24 @@
         <p class="text-2xl font-bold text-[#0055D4] mt-1">{{ formatNum(cbm.existingPayroll) }}</p>
         <p class="text-[11px] text-[#64748B]">{{ cbm.payrollPenetrationPct }}% dari total personel</p>
       </div>
-      <div class="bg-white rounded-[12px] border border-slate-200 p-4">
-        <p class="text-[11px] font-semibold text-[#64748B]">Potensi Second Account &amp; Payroll</p>
+      <div
+        @click="filters.onlyBankLain = !filters.onlyBankLain"
+        class="cursor-pointer bg-white rounded-[12px] border p-4 transition"
+        :class="filters.onlyBankLain ? 'border-amber-500 ring-2 ring-amber-100' : 'border-slate-200 hover:border-amber-300'"
+      >
+        <div class="flex items-center justify-between">
+          <p class="text-[11px] font-semibold text-[#64748B]">Potensi Second Account &amp; Payroll</p>
+          <span class="px-1.5 py-0.5 rounded bg-amber-50 text-amber-700 text-[10px] font-bold">
+            {{ nonMandiriSatkers.length }} Satker
+          </span>
+        </div>
         <p class="text-2xl font-bold text-amber-600 mt-1">{{ formatNum(cbm.potensiPayrollBaru) }}</p>
-        <p class="text-[11px] text-[#64748B]">Total anggota satker Bank Lain</p>
+        <p class="text-[10px] text-[#64748B] mt-1 truncate" :title="nonMandiriPreviewTitle">
+          {{ nonMandiriPreview }}
+        </p>
+        <p class="text-[10px] font-semibold text-[#0055D4] mt-1">
+          {{ filters.onlyBankLain ? '✓ Filter aktif (klik untuk reset)' : 'Klik untuk lihat di tabel →' }}
+        </p>
       </div>
     </div>
 
@@ -149,20 +182,6 @@
           <option value="TNI_AU">TNI AU</option>
           <option value="MABES_TNI">Mabes TNI</option>
         </select>
-        <select v-model="filters.status" class="px-3 py-2 rounded-[10px] border border-slate-200 text-[12px] bg-white">
-          <option value="">Semua Status</option>
-          <option value="On Track">On Track</option>
-          <option value="On Progress">On Progress</option>
-          <option value="Follow Up">Follow Up</option>
-          <option value="Blocked">Blocked</option>
-          <option value="Closed">Closed</option>
-        </select>
-        <select v-model="filters.prioritas" class="px-3 py-2 rounded-[10px] border border-slate-200 text-[12px] bg-white">
-          <option value="">Semua Prioritas</option>
-          <option value="High">High</option>
-          <option value="Medium">Medium</option>
-          <option value="Low">Low</option>
-        </select>
         <select v-model="filters.picId" class="px-3 py-2 rounded-[10px] border border-slate-200 text-[12px] bg-white">
           <option value="">Semua PIC Mandiri</option>
           <option v-for="u in auth.usersList" :key="u.id" :value="u.id">{{ u.name }}</option>
@@ -176,6 +195,11 @@
             class="w-full pl-8 pr-3 py-2 rounded-[10px] border border-slate-200 text-[12px] focus:outline-none focus:border-[#0055D4]"
           />
         </div>
+        <select v-model="filters.secondAccount" class="px-3 py-2 rounded-[10px] border border-slate-200 text-[12px] bg-white">
+          <option value="">Semua Satker</option>
+          <option value="ya">Punya Second Account</option>
+          <option value="tidak">Tanpa Second Account</option>
+        </select>
       </div>
 
       <!-- Table -->
@@ -191,8 +215,6 @@
               <th class="py-2.5 px-2 text-center">Bank Payroll / Tunkin</th>
               <th class="py-2.5 px-2 text-right cursor-pointer hover:text-[#0F172A]" @click="toggleSort('gapPayroll')">Potensi Second Account ↕</th>
               <th class="py-2.5 px-2">PIC Mandiri</th>
-              <th class="py-2.5 px-2">Prioritas</th>
-              <th class="py-2.5 px-2">Status</th>
               <th class="py-2.5 px-3 text-center">Aksi</th>
             </tr>
           </thead>
@@ -219,17 +241,17 @@
                 <div class="inline-flex items-center gap-1 text-[10px] font-semibold">
                   <span
                     class="px-1.5 py-0.5 rounded"
-                    :class="(s.payrollBank || 'Mandiri') === 'Mandiri' ? 'bg-blue-50 text-[#003D79]' : 'bg-amber-50 text-amber-700'"
+                    :class="(s.payrollBank || 'Mandiri') === 'Mandiri' ? 'bg-emerald-50 text-emerald-700' : 'bg-blue-50 text-blue-700'"
                     title="Bank Payroll"
                   >
-                    P: {{ s.payrollBank || 'Mandiri' }}
+                    {{ s.payrollBank || 'Mandiri' }}
                   </span>
                   <span
                     class="px-1.5 py-0.5 rounded"
-                    :class="(s.tunkinBank || 'Bank Lain') === 'Mandiri' ? 'bg-emerald-50 text-emerald-700' : 'bg-amber-50 text-amber-700'"
+                    :class="(s.tunkinBank || 'Mandiri') === 'Mandiri' ? 'bg-emerald-50 text-emerald-700' : 'bg-blue-50 text-blue-700'"
                     title="Bank Tunkin"
                   >
-                    T: {{ s.tunkinBank || 'Bank Lain' }}
+                    {{ s.tunkinBank || 'Bank Lain' }}
                   </span>
                 </div>
               </td>
@@ -237,8 +259,6 @@
                 {{ formatNum(getSatkerPotensi(s)) }}
               </td>
               <td class="py-2.5 px-2 text-[#64748B]">{{ s.picMandiriName }}</td>
-              <td class="py-2.5 px-2"><StatusBadge :status="s.prioritas" /></td>
-              <td class="py-2.5 px-2"><StatusBadge :status="s.status" /></td>
               <td class="py-2.5 px-3 text-center" @click.stop>
                 <div class="inline-flex items-center gap-1">
                   <button
@@ -258,7 +278,7 @@
               </td>
             </tr>
             <tr v-if="paginatedSatkers.length === 0">
-              <td colspan="11" class="py-8 text-center text-[#64748B]">Tidak ada data satker yang sesuai filter.</td>
+              <td colspan="9" class="py-8 text-center text-[#64748B]">Tidak ada data satker yang sesuai filter.</td>
             </tr>
           </tbody>
         </table>
@@ -561,8 +581,20 @@ const filters = reactive({
   prioritas: '',
   givStatus: '',
   picId: '',
+  onlyBankLain: false,
   search: '',
 })
+
+// Computed properties for Second Account monitoring
+const secondAccountCount = computed(() =>
+  cbm.satkers.filter((s) => (s.secondAccountCount || 0) > 0).length
+)
+const secondAccountWidth = computed(() =>
+  cbm.totalSatker > 0 ? (secondAccountCount.value / cbm.totalSatker) * 100 : 0
+)
+const secondAccountTitle = computed(() =>
+  `${secondAccountCount.value} dari ${cbm.totalSatker} satker memiliki second account`
+)
 
 watch(() => route.query.institution, (val) => {
   if (val) filters.institution = val
@@ -623,9 +655,28 @@ const givChartOptions = {
 
 const newSatkers = computed(() => cbm.satkers.filter((s) => s.isNew))
 
+const nonMandiriSatkers = computed(() =>
+  cbm.satkers
+    .filter((s) => (s.payrollBank || 'Mandiri') !== 'Mandiri')
+    .sort((a, b) => (Number(b.jumlahPersonel) || 0) - (Number(a.jumlahPersonel) || 0))
+)
+const nonMandiriPreview = computed(() => {
+  if (!nonMandiriSatkers.value.length) return 'Semua satker sudah Mandiri'
+  const top = nonMandiriSatkers.value
+    .slice(0, 3)
+    .map((s) => `${s.namaSatker} (${formatNum(s.jumlahPersonel)})`)
+    .join(', ')
+  const rest = nonMandiriSatkers.value.length - 3
+  return rest > 0 ? `${top}, +${rest} lainnya` : top
+})
+const nonMandiriPreviewTitle = computed(() =>
+  nonMandiriSatkers.value.map((s) => `${s.namaSatker} (${formatNum(s.jumlahPersonel)})`).join(', ')
+)
+
 const filteredSatkers = computed(() => {
   return cbm.satkers
     .filter((s) => {
+      if (filters.onlyBankLain && (s.payrollBank || 'Mandiri') === 'Mandiri') return false
       if (filters.institution && s.institutionCode !== filters.institution) return false
       if (filters.status && s.status !== filters.status) return false
       if (filters.prioritas && s.prioritas !== filters.prioritas) return false
@@ -637,6 +688,8 @@ const filteredSatkers = computed(() => {
         const q = filters.search.toLowerCase()
         if (!s.namaSatker.toLowerCase().includes(q) && !s.kodeSatker.toLowerCase().includes(q)) return false
       }
+      if (filters.secondAccount === 'ya' && (s.secondAccountCount || 0) <= 0) return false
+      if (filters.secondAccount === 'tidak' && (s.secondAccountCount || 0) > 0) return false
       return true
     })
     .sort((a, b) => {
