@@ -4,18 +4,20 @@
     :style="{ width: collapsed ? '64px' : '200px' }"
   >
     <!-- Top Brand & Toggle -->
-    <div class="flex items-center justify-between px-3 min-h-16 py-2 border-b border-white/10">
-      <div v-if="!collapsed" class="flex items-center gap-2 overflow-hidden min-w-0">
-        <img src="/kopra-tni-logo.png" alt="KOPRA-TNI Logo" class="max-h-12 w-auto max-w-full object-contain shrink-0" />
+    <div class="flex items-center justify-between px-3.5 h-16 border-b border-white/10">
+      <div v-if="!collapsed" class="flex flex-col leading-none">
+        <img src="/kopra-tni-logo.png" alt="KOPRA-TNI Logo" />
       </div>
-      <div v-else class="mx-auto flex items-center justify-center">
-        <img src="/kopra-tni-logo.png" alt="KOPRA-TNI Logo" class="h-9 w-9 object-contain shrink-0" />
+      <div v-else class="mx-auto">
+        <svg class="w-6 h-4" viewBox="0 0 36 18" fill="none">
+          <path d="M2 14C8 4 16 14 24 4C28 0 32 3 34 6" stroke="#FFCA08" stroke-width="3.5" stroke-linecap="round"/>
+        </svg>
       </div>
 
       <button
         v-if="!collapsed"
-        @click="toggleSidebarWithResize()"
-        class="p-1 rounded-md text-sky-200 hover:text-white hover:bg-white/10 transition shrink-0"
+        @click="ui.toggleSidebar()"
+        class="p-1 rounded-md text-sky-200 hover:text-white hover:bg-white/10 transition"
         title="Ciutkan Sidebar"
       >
         <PanelLeftClose class="w-4 h-4" />
@@ -24,7 +26,7 @@
 
     <button
       v-if="collapsed"
-      @click="toggleSidebarWithResize()"
+      @click="ui.toggleSidebar()"
       class="mx-auto mt-2 p-1.5 rounded-md text-sky-200 hover:text-white hover:bg-white/10 transition"
       title="Lebarkan Sidebar"
     >
