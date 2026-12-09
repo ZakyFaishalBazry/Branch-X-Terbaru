@@ -5,7 +5,7 @@
         <h2 class="text-[18px] font-bold text-[#0F172A]">Data Potensi — Vendor Ecosystem</h2>
         <p class="text-[12px] text-[#64748B]">Pemetaan vendor level L1, L2, dan L3 pada belanja pegawai, modal, dan operasional.</p>
       </div>
-            <div class="flex items-center gap-2">
+            <div class="flex flex-wrap items-center gap-2">
         <label
           v-if="auth.canImportExport"
           :disabled="isImporting"
@@ -189,7 +189,7 @@
 
     <!-- Add Vendor Modal -->
     <div v-if="showAddModal" class="fixed inset-0 z-50 flex items-center justify-center bg-slate-900/40 p-4">
-      <div class="bg-white rounded-[12px] border border-slate-200 w-full max-w-lg p-5 space-y-4 text-[12px]">
+      <div class="bg-white rounded-[12px] border border-slate-200 w-full max-w-lg max-h-[90vh] overflow-y-auto p-5 space-y-4 text-[12px]">
         <div class="flex items-center justify-between">
           <h3 class="text-[15px] font-bold">Tambah Vendor Baru</h3>
           <button @click="showAddModal = false"><X class="w-4 h-4" /></button>
@@ -199,7 +199,7 @@
             <label class="block font-semibold mb-1">Nama Vendor</label>
             <input v-model="vForm.namaVendor" required class="w-full px-3 py-2 rounded-lg border border-slate-200" />
           </div>
-          <div class="grid grid-cols-3 gap-2">
+          <div class="grid grid-cols-1 sm:grid-cols-2 gap-2">
             <select v-model="vForm.institutionCode" class="px-3 py-2 rounded-lg border border-slate-200">
               <option value="TNI_AL">TNI AL</option>
               <option value="TNI_AU">TNI AU</option>
@@ -234,7 +234,7 @@
 
     <!-- Import Summary Modal -->
     <div v-if="importSummary" class="fixed inset-0 z-50 flex items-center justify-center bg-slate-900/40 p-4">
-      <div class="bg-white rounded-[12px] border border-slate-200 w-full max-w-md p-5 space-y-3 text-[12px]">
+      <div class="bg-white rounded-[12px] border border-slate-200 w-full max-w-md max-h-[90vh] overflow-y-auto p-5 space-y-3 text-[12px]">
         <div class="flex items-center justify-between">
           <h3 class="text-[15px] font-bold text-[#003D79]">Hasil Import Excel</h3>
           <button @click="importSummary = null"><X class="w-4 h-4" /></button>
@@ -261,7 +261,7 @@
 
     <!-- Delete Confirmation Modal -->
     <div v-if="deletingVendor" class="fixed inset-0 z-50 flex items-center justify-center bg-slate-900/40 p-4">
-      <div class="bg-white rounded-[12px] border border-slate-200 w-full max-w-sm p-5 space-y-3 text-[12px]">
+      <div class="bg-white rounded-[12px] border border-slate-200 w-full max-w-sm max-h-[90vh] overflow-y-auto p-5 space-y-3 text-[12px]">
         <div class="flex items-center justify-between">
           <h3 class="text-[15px] font-bold text-red-600">Hapus Vendor</h3>
           <button @click="deletingVendor = null"><X class="w-4 h-4" /></button>

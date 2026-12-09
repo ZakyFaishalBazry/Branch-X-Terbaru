@@ -19,7 +19,7 @@
       ‹
     </button>
 
-    <span class="mx-5 text-sm font-semibold text-slate-700">
+    <span class="mx-2 sm:mx-4 text-sm font-semibold text-slate-700 whitespace-nowrap">
       {{ currentMonthLabel }}
     </span>
 
@@ -167,7 +167,7 @@
           </button>
         </div>
 
-        <div class="flex items-center gap-2">
+        <div class="flex flex-wrap items-center gap-2">
           <select v-model="coreFilter" class="px-2.5 py-1.5 rounded-lg border border-slate-200 bg-white text-[12px]">
             <option value="">Semua Core</option>
             <option value="TNI_AL">TNI AL</option>
@@ -273,7 +273,7 @@
     <!-- Undo / Batalkan Popup -->
     <div
       v-if="undoBanner"
-      class="fixed bottom-5 right-5 z-50 bg-[#00254D] text-white rounded-[12px] shadow-xl border border-white/15 px-4 py-3 flex items-center gap-4 text-[12px]"
+      class="fixed bottom-5 right-5 z-50 max-w-[calc(100vw-2rem)] bg-[#00254D] text-white rounded-[12px] shadow-xl border border-white/15 px-4 py-3 flex flex-wrap items-center gap-4 text-[12px]"
     >
       <div>
         <p class="font-bold">Kunjungan tercatat!</p>
@@ -294,7 +294,7 @@
 
     <!-- Modal Riwayat Kunjungan -->
     <div v-if="historySatker" class="fixed inset-0 z-50 flex items-center justify-center bg-slate-900/40 p-4">
-      <div class="bg-white rounded-[12px] border border-slate-200 w-full max-w-md p-5 space-y-3 text-[12px]">
+      <div class="bg-white rounded-[12px] border border-slate-200 w-full max-w-md max-h-[90vh] overflow-y-auto p-5 space-y-3 text-[12px]">
         <div class="flex items-center justify-between">
           <div>
             <h3 class="text-[15px] font-bold text-[#0F172A]">Riwayat Kunjungan</h3>
@@ -320,7 +320,7 @@
 
     <!-- Import Summary Modal -->
     <div v-if="importSummary" class="fixed inset-0 z-50 flex items-center justify-center bg-slate-900/40 p-4">
-      <div class="bg-white rounded-[12px] border border-slate-200 w-full max-w-md p-5 space-y-3 text-[12px]">
+      <div class="bg-white rounded-[12px] border border-slate-200 w-full max-w-md max-h-[90vh] overflow-y-auto p-5 space-y-3 text-[12px]">
         <div class="flex items-center justify-between">
           <h3 class="text-[15px] font-bold text-[#003D79]">Hasil Import Excel</h3>
           <button @click="importSummary = null"><X class="w-4 h-4" /></button>

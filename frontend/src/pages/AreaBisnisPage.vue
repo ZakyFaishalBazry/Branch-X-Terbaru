@@ -5,7 +5,7 @@
         <h2 class="text-[18px] font-bold text-[#0F172A]">Data Potensi — Area Bisnis</h2>
         <p class="text-[12px] text-[#64748B]">Pemetaan peluang komersial sekitar KC Cilangkap (Perkantoran, RS, Klinik, Sekolah, Kampus, UMKM).</p>
       </div>
-      <div class="flex items-center gap-2">
+      <div class="flex flex-wrap items-center gap-2">
         <div class="inline-flex rounded-[10px] border border-slate-200 bg-white p-0.5 text-[12px] font-semibold">
           <button
             @click="viewMode = 'table'"
@@ -46,7 +46,7 @@
           <option value="">Semua Kategori</option>
           <option v-for="k in categories" :key="k" :value="k">{{ k }}</option>
         </select>
-        <input v-model="search" type="text" placeholder="Cari usaha atau area..." class="px-3 py-2 rounded-[10px] border border-slate-200 text-[12px] w-64" />
+        <input v-model="search" type="text" placeholder="Cari usaha atau area..." class="px-3 py-2 rounded-[10px] border border-slate-200 text-[12px] w-full sm:w-64 min-w-0" />
         <label
           :disabled="isImporting"
           class="cursor-pointer inline-flex items-center gap-1 px-2.5 py-2 rounded-[10px] border border-slate-200 bg-white hover:bg-slate-50 text-[11px] font-semibold text-[#0F172A] transition"
@@ -187,19 +187,19 @@
           </span>
         </div>
       </div>
-      <div ref="mapContainer" class="w-full h-[420px] rounded-[10px] border border-slate-200 z-0"></div>
+      <div ref="mapContainer" class="w-full h-[340px] sm:h-[420px] rounded-[10px] border border-slate-200 z-0"></div>
     </div>
 
     <!-- Add Business Area Modal -->
     <div v-if="showAddModal" class="fixed inset-0 z-50 flex items-center justify-center bg-slate-900/40 p-4">
-      <div class="bg-white rounded-[12px] border border-slate-200 w-full max-w-md p-5 space-y-3 text-[12px]">
+      <div class="bg-white rounded-[12px] border border-slate-200 w-full max-w-md max-h-[90vh] overflow-y-auto p-5 space-y-3 text-[12px]">
         <div class="flex items-center justify-between">
           <h3 class="text-[15px] font-bold">Tambah Area Bisnis</h3>
           <button @click="showAddModal = false"><X class="w-4 h-4" /></button>
         </div>
         <form @submit.prevent="submitArea" class="space-y-3">
           <input v-model="bForm.namaUsaha" required placeholder="Nama Usaha / Institusi Komersial" class="w-full px-3 py-2 rounded-lg border border-slate-200" />
-          <div class="grid grid-cols-2 gap-2">
+          <div class="grid grid-cols-1 sm:grid-cols-2 gap-2">
             <select v-model="bForm.kategori" class="px-3 py-2 rounded-lg border border-slate-200">
               <option v-for="k in categories" :key="k" :value="k">{{ k }}</option>
             </select>
@@ -297,7 +297,7 @@
 
     <!-- Edit Business Area Modal -->
     <div v-if="editingArea" class="fixed inset-0 z-50 flex items-center justify-center bg-slate-900/40 p-4">
-      <div class="bg-white rounded-[12px] border border-slate-200 w-full max-w-md p-5 space-y-3 text-[12px]">
+      <div class="bg-white rounded-[12px] border border-slate-200 w-full max-w-md max-h-[90vh] overflow-y-auto p-5 space-y-3 text-[12px]">
         <div class="flex items-center justify-between">
           <h3 class="text-[15px] font-bold">Edit Area Bisnis</h3>
           <button @click="editingArea = null"><X class="w-4 h-4" /></button>
@@ -307,7 +307,7 @@
             <label class="block font-semibold mb-1 text-[#64748B] text-[11px]">Nama Usaha / Institusi</label>
             <input v-model="editForm.namaUsaha" required class="w-full px-3 py-2 rounded-lg border border-slate-200" />
           </div>
-          <div class="grid grid-cols-2 gap-2">
+          <div class="grid grid-cols-1 sm:grid-cols-2 gap-2">
             <div>
               <label class="block font-semibold mb-1 text-[#64748B] text-[11px]">Kategori</label>
               <select v-model="editForm.kategori" class="w-full px-3 py-2 rounded-lg border border-slate-200">
@@ -385,7 +385,7 @@
 
     <!-- Delete Confirmation Modal -->
     <div v-if="deletingArea" class="fixed inset-0 z-50 flex items-center justify-center bg-slate-900/40 p-4">
-      <div class="bg-white rounded-[12px] border border-slate-200 w-full max-w-sm p-5 space-y-3 text-[12px]">
+      <div class="bg-white rounded-[12px] border border-slate-200 w-full max-w-sm max-h-[90vh] overflow-y-auto p-5 space-y-3 text-[12px]">
         <div class="flex items-center justify-between">
           <h3 class="text-[15px] font-bold text-red-600">Hapus Area Bisnis</h3>
           <button @click="deletingArea = null"><X class="w-4 h-4" /></button>
@@ -402,7 +402,7 @@
 
     <!-- Import Summary Modal -->
     <div v-if="importSummary" class="fixed inset-0 z-50 flex items-center justify-center bg-slate-900/40 p-4">
-      <div class="bg-white rounded-[12px] border border-slate-200 w-full max-w-md p-5 space-y-3 text-[12px]">
+      <div class="bg-white rounded-[12px] border border-slate-200 w-full max-w-md max-h-[90vh] overflow-y-auto p-5 space-y-3 text-[12px]">
         <div class="flex items-center justify-between">
           <h3 class="text-[15px] font-bold text-[#003D79]">Hasil Import Excel</h3>
           <button @click="importSummary = null"><X class="w-4 h-4" /></button>
@@ -430,7 +430,7 @@
 </template>
 
 <script setup>
-import { ref, reactive, computed, watch, nextTick } from 'vue'
+import { ref, reactive, computed, watch, nextTick, onBeforeUnmount } from 'vue'
 import L from 'leaflet'
 import { Plus, X, Upload, Download, LocateFixed, MapPin, Trash2 } from '@lucide/vue'
 import { useCbmStore } from '@/stores/cbm'
@@ -458,6 +458,7 @@ const search = ref('')
 const showAddModal = ref(false)
 const mapContainer = ref(null)
 let mapInstance = null
+let mapResizeObserver = null
 const isImporting = ref(false)
 const isExporting = ref(false)
 const importSummary = ref(null)
@@ -758,6 +759,10 @@ watch([kategoriFilter, search], () => {
 })
 
 watch(viewMode, async (mode) => {
+  if (mapResizeObserver) {
+    mapResizeObserver.disconnect()
+    mapResizeObserver = null
+  }
   if (mode === 'map') {
     await nextTick()
     if (!mapContainer.value) return
@@ -766,6 +771,13 @@ watch(viewMode, async (mode) => {
     L.tileLayer('https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png', {
       attribution: '&copy; OpenStreetMap',
     }).addTo(mapInstance)
+
+    if (typeof ResizeObserver !== 'undefined') {
+      mapResizeObserver = new ResizeObserver(() => {
+        mapInstance?.invalidateSize()
+      })
+      mapResizeObserver.observe(mapContainer.value)
+    }
 
     mapInstance.on('click', (e) => {
       const { lat, lng } = e.latlng
@@ -795,6 +807,20 @@ watch(viewMode, async (mode) => {
           .addTo(mapInstance)
       }
     })
+  } else if (mapInstance) {
+    mapInstance.remove()
+    mapInstance = null
+  }
+})
+
+onBeforeUnmount(() => {
+  if (mapResizeObserver) {
+    mapResizeObserver.disconnect()
+    mapResizeObserver = null
+  }
+  if (mapInstance) {
+    mapInstance.remove()
+    mapInstance = null
   }
 })
 </script>

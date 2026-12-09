@@ -4,17 +4,17 @@
     :style="{ width: collapsed ? '64px' : '200px' }"
   >
     <!-- Top Brand & Toggle -->
-    <div class="flex items-center justify-between px-3 h-16 border-b border-white/10">
-      <div v-if="!collapsed" class="flex items-center gap-2 overflow-hidden">
-        <img src="/kopra-tni-logo.png" alt="KOPRA-TNI Logo" class="h-30 w-auto object-contain shrink-0" />
+    <div class="flex items-center justify-between px-3 min-h-16 py-2 border-b border-white/10">
+      <div v-if="!collapsed" class="flex items-center gap-2 overflow-hidden min-w-0">
+        <img src="/kopra-tni-logo.png" alt="KOPRA-TNI Logo" class="max-h-12 w-auto max-w-full object-contain shrink-0" />
       </div>
       <div v-else class="mx-auto flex items-center justify-center">
-        <img src="/kopra-tni-logo.png" alt="KOPRA-TNI Logo" class="h-30 w-auto object-contain shrink-0" />
+        <img src="/kopra-tni-logo.png" alt="KOPRA-TNI Logo" class="h-9 w-9 object-contain shrink-0" />
       </div>
 
       <button
         v-if="!collapsed"
-        @click="ui.toggleSidebar()"
+        @click="toggleSidebarWithResize()"
         class="p-1 rounded-md text-sky-200 hover:text-white hover:bg-white/10 transition shrink-0"
         title="Ciutkan Sidebar"
       >
@@ -24,7 +24,7 @@
 
     <button
       v-if="collapsed"
-      @click="ui.toggleSidebar()"
+      @click="toggleSidebarWithResize()"
       class="mx-auto mt-2 p-1.5 rounded-md text-sky-200 hover:text-white hover:bg-white/10 transition"
       title="Lebarkan Sidebar"
     >
@@ -171,9 +171,16 @@ watch(
   }
 )
 
+function toggleSidebarWithResize() {
+  ui.toggleSidebar()
+  setTimeout(() => {
+    window.dispatchEvent(new Event('resize'))
+  }, 230)
+}
+
 function toggleGroup(group) {
   if (collapsed.value) {
-    ui.toggleSidebar()
+    toggleSidebarWithResize()
     openGroups[group] = true
     return
   }

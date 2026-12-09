@@ -1,8 +1,8 @@
 <template>
-  <header class="h-16 bg-white border-b-3 border-[#D5A43B] px-5 flex items-center justify-between gap-2 shrink-0">
-  <div class="min-w-0">
-    <h1 class="text-[25px] font-bold text-[#003D79] truncate">KOPRA-TNI</h1>
-    <p class="text-[15px] text-[#64748B] truncate">
+  <header class="min-h-16 py-2 bg-white border-b-[3px] border-[#D5A43B] px-4 sm:px-5 flex items-center justify-between gap-3 shrink-0">
+  <div class="min-w-0 flex-1">
+    <h1 class="text-lg sm:text-[22px] leading-tight font-bold text-[#003D79] truncate">KOPRA-TNI</h1>
+    <p class="text-xs sm:text-[13px] leading-tight text-[#64748B] truncate mt-0.5">
       Command Center Terpadu KCP Cilangkap
     </p>
   </div>
@@ -43,7 +43,7 @@
 
       <div
         v-if="showNotif"
-        class="absolute right-0 mt-2 w-80 bg-white rounded-[12px] border border-slate-200 shadow-lg z-50 overflow-hidden"
+        class="absolute right-0 mt-2 w-80 max-w-[calc(100vw-2rem)] bg-white rounded-[12px] border border-slate-200 shadow-lg z-50 overflow-hidden"
       >
         <div class="flex items-center justify-between px-4 py-2.5 border-b border-slate-100">
           <span class="text-[12px] font-semibold text-[#0F172A]">Notifikasi ({{ ui.unreadCount }})</span>
@@ -81,7 +81,7 @@
 
       <div
         v-if="showProfile"
-        class="absolute right-0 mt-2 w-60 bg-white rounded-[12px] border border-slate-200 shadow-lg z-50 py-1.5"
+        class="absolute right-0 mt-2 w-60 max-w-[calc(100vw-2rem)] bg-white rounded-[12px] border border-slate-200 shadow-lg z-50 py-1.5"
       >
         <div class="px-3.5 py-2 border-b border-slate-100">
           <p class="text-[12px] font-semibold text-[#0F172A]">{{ auth.user?.name }}</p>

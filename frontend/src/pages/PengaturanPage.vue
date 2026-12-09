@@ -12,7 +12,7 @@
 
     <!-- User Management & Operational Availability -->
     <div class="grid grid-cols-1 lg:grid-cols-2 gap-5">
-      <div class="bg-white rounded-[12px] border border-slate-200 p-5">
+      <div class="min-w-0 bg-white rounded-[12px] border border-slate-200 p-5">
         <h3 class="text-[14px] font-bold text-[#0F172A] mb-3">Manajemen Pengguna &amp; Ketersediaan Operasional</h3>
         <div class="divide-y divide-slate-100 text-[12px]">
           <div v-for="u in auth.usersList" :key="u.id" class="py-2.5 flex items-center justify-between gap-2">
@@ -34,7 +34,7 @@
       </div>
 
       <!-- Audit Log -->
-      <div class="bg-white rounded-[12px] border border-slate-200 p-5">
+      <div class="min-w-0 bg-white rounded-[12px] border border-slate-200 p-5">
         <h3 class="text-[14px] font-bold text-[#0F172A] mb-3">Audit Log Aktivitas Sistem</h3>
         <div class="max-h-64 overflow-y-auto divide-y divide-slate-100 text-[12px]">
           <div v-for="log in cbm.auditLogs" :key="log.id" class="py-2">

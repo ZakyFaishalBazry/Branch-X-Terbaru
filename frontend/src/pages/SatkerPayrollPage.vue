@@ -6,7 +6,7 @@
         <h2 class="text-[18px] font-bold text-[#0F172A]">Data Potensi — Satker &amp; Payroll</h2>
         <p class="text-[12px] text-[#64748B]">Pemetaan satker, penetrasi payroll, dan peluang pengembangan bisnis.</p>
       </div>
-      <div class="flex items-center gap-2">
+      <div class="flex flex-wrap items-center gap-2">
         <label
           v-if="auth.canImportExport"
           class="cursor-pointer inline-flex items-center gap-1.5 px-3 py-2 rounded-[10px] border border-slate-200 bg-white hover:bg-slate-50 text-[12px] font-semibold text-[#0F172A] transition"
@@ -34,7 +34,10 @@
     </div>
 
     <!-- 4 Summary Cards -->
-    <div class="grid grid-cols-2 lg:grid-cols-4 gap-4">
+    <div
+      class="grid grid-cols-1 sm:grid-cols-2 gap-4"
+      :class="secondAccountCount > 0 ? 'lg:grid-cols-5' : 'lg:grid-cols-4'"
+    >
       <div class="bg-white rounded-[12px] border border-slate-200 p-4">
         <div class="flex items-center justify-between">
           <p class="text-[11px] font-semibold text-[#64748B]">Total Satker</p>
@@ -196,7 +199,7 @@
 
     <!-- Filters & Satker Table -->
     <div class="bg-white rounded-[12px] border border-slate-200 p-4">
-      <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-5 gap-2.5 mb-4">
+      <div class="grid grid-cols-1 sm:grid-cols-3 gap-2.5 mb-4">
         <select v-model="filters.institution" class="px-3 py-2 rounded-[10px] border border-slate-200 text-[12px] bg-white">
           <option value="">Semua Institusi</option>
           <option value="TNI_AL">TNI AL</option>
@@ -400,13 +403,13 @@
 
     <!-- Add Satker Modal -->
     <div v-if="showAddModal" class="fixed inset-0 z-50 flex items-center justify-center bg-slate-900/40 p-4">
-      <div class="bg-white rounded-[12px] border border-slate-200 w-full max-w-lg p-5 space-y-4">
+      <div class="bg-white rounded-[12px] border border-slate-200 w-full max-w-lg max-h-[90vh] overflow-y-auto p-5 space-y-4">
         <div class="flex items-center justify-between">
           <h3 class="text-[15px] font-bold text-[#0F172A]">Tambah Satker Baru</h3>
           <button @click="showAddModal = false" class="text-slate-400 hover:text-slate-700"><X class="w-4 h-4" /></button>
         </div>
         <form @submit.prevent="submitAddSatker" class="space-y-3 text-[12px]">
-          <div class="grid grid-cols-2 gap-3">
+          <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
             <div>
               <label class="block font-semibold mb-1">Kode Satker</label>
               <input v-model="newForm.kodeSatker" required class="w-full px-3 py-2 rounded-lg border border-slate-200" placeholder="AU-006" />
@@ -424,7 +427,7 @@
             <label class="block font-semibold mb-1">Nama Satker</label>
             <input v-model="newForm.namaSatker" required class="w-full px-3 py-2 rounded-lg border border-slate-200" placeholder="Satker TNI AU — ..." />
           </div>
-          <div class="grid grid-cols-3 gap-3">
+          <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
             <div>
               <label class="block font-semibold mb-1">Jumlah Personel</label>
               <input v-model.number="newForm.jumlahPersonel" type="number" min="1" required class="w-full px-3 py-2 rounded-lg border border-slate-200" />
@@ -462,13 +465,13 @@
 
     <!-- Edit Satker Modal -->
     <div v-if="showEditModal" class="fixed inset-0 z-50 flex items-center justify-center bg-slate-900/40 p-4">
-      <div class="bg-white rounded-[12px] border border-slate-200 w-full max-w-lg p-5 space-y-4">
+      <div class="bg-white rounded-[12px] border border-slate-200 w-full max-w-lg max-h-[90vh] overflow-y-auto p-5 space-y-4">
         <div class="flex items-center justify-between">
           <h3 class="text-[15px] font-bold text-[#0F172A]">Edit Data Satker</h3>
           <button @click="showEditModal = false" class="text-slate-400 hover:text-slate-700"><X class="w-4 h-4" /></button>
         </div>
         <form @submit.prevent="submitEditSatker" class="space-y-3 text-[12px]">
-          <div class="grid grid-cols-2 gap-3">
+          <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
             <div>
               <label class="block font-semibold mb-1">Kode Satker</label>
               <input v-model="editForm.kodeSatker" required class="w-full px-3 py-2 rounded-lg border border-slate-200" />
@@ -486,7 +489,7 @@
             <label class="block font-semibold mb-1">Nama Satker</label>
             <input v-model="editForm.namaSatker" required class="w-full px-3 py-2 rounded-lg border border-slate-200" />
           </div>
-          <div class="grid grid-cols-3 gap-3">
+          <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
             <div>
               <label class="block font-semibold mb-1">Jumlah Personel</label>
               <input v-model.number="editForm.jumlahPersonel" type="number" min="1" required class="w-full px-3 py-2 rounded-lg border border-slate-200" />
@@ -513,7 +516,7 @@
               </select>
             </div>
           </div>
-          <div class="grid grid-cols-3 gap-3">
+          <div class="grid grid-cols-1 sm:grid-cols-3 gap-3">
             <div>
               <label class="block font-semibold mb-1">Prioritas</label>
               <select v-model="editForm.prioritas" class="w-full px-3 py-2 rounded-lg border border-slate-200">
@@ -548,7 +551,7 @@
     </div>
     <!-- Import Summary Modal -->
     <div v-if="importSummary" class="fixed inset-0 z-50 flex items-center justify-center bg-slate-900/40 p-4">
-      <div class="bg-white rounded-[12px] border border-slate-200 w-full max-w-md p-5 space-y-3 text-[12px]">
+      <div class="bg-white rounded-[12px] border border-slate-200 w-full max-w-md max-h-[90vh] overflow-y-auto p-5 space-y-3 text-[12px]">
         <div class="flex items-center justify-between">
           <h3 class="text-[15px] font-bold text-[#003D79]">Hasil Import Excel</h3>
           <button @click="importSummary = null"><X class="w-4 h-4" /></button>
@@ -583,7 +586,7 @@
 
     <!-- Delete Confirmation Modal -->
     <div v-if="deletingSatker" class="fixed inset-0 z-50 flex items-center justify-center bg-slate-900/40 p-4">
-      <div class="bg-white rounded-[12px] border border-slate-200 w-full max-w-sm p-5 space-y-3 text-[12px]">
+      <div class="bg-white rounded-[12px] border border-slate-200 w-full max-w-sm max-h-[90vh] overflow-y-auto p-5 space-y-3 text-[12px]">
         <div class="flex items-center justify-between">
           <h3 class="text-[15px] font-bold text-red-600">Hapus Satker</h3>
           <button @click="deletingSatker = null"><X class="w-4 h-4" /></button>

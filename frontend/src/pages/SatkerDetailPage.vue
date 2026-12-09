@@ -208,13 +208,13 @@
 
     <!-- Modal Edit PIC & Next Action -->
     <div v-if="showSummaryModal" class="fixed inset-0 z-50 flex items-center justify-center bg-slate-900/40 p-4">
-      <div class="bg-white rounded-[12px] border border-slate-200 w-full max-w-lg p-5 space-y-4">
+      <div class="bg-white rounded-[12px] border border-slate-200 w-full max-w-lg max-h-[90vh] overflow-y-auto p-5 space-y-4">
         <div class="flex items-center justify-between">
           <h3 class="text-[15px] font-bold text-[#0F172A]">Edit PIC &amp; Next Action</h3>
           <button @click="showSummaryModal = false" class="text-slate-400 hover:text-slate-700"><X class="w-4 h-4" /></button>
         </div>
         <form @submit.prevent="submitSummaryEdit" class="space-y-3 text-[12px]">
-          <div class="grid grid-cols-2 gap-3">
+          <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
             <div>
               <label class="block font-semibold mb-1">Nama PIC Satker</label>
               <input v-model="summaryForm.picNama" class="w-full px-3 py-2 rounded-lg border border-slate-200" placeholder="Contoh: Kolonel Budi" />
@@ -224,7 +224,7 @@
               <input v-model="summaryForm.picJabatan" class="w-full px-3 py-2 rounded-lg border border-slate-200" placeholder="Kepala Keuangan" />
             </div>
           </div>
-          <div class="grid grid-cols-2 gap-3">
+          <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
             <div>
               <label class="block font-semibold mb-1">Kontak</label>
               <input v-model="summaryForm.picKontak" class="w-full px-3 py-2 rounded-lg border border-slate-200" placeholder="0812..." />
@@ -238,7 +238,7 @@
               </select>
             </div>
           </div>
-          <div class="grid grid-cols-2 gap-3">
+          <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
             <div>
               <label class="block font-semibold mb-1">Target Closing</label>
               <input v-model="summaryForm.targetClosing" type="date" class="w-full px-3 py-2 rounded-lg border border-slate-200" />
@@ -297,13 +297,13 @@
 
     <!-- Modal Tambah Aktivitas -->
     <div v-if="showActivityModal" class="fixed inset-0 z-50 flex items-center justify-center bg-slate-900/40 p-4">
-      <div class="bg-white rounded-[12px] border border-slate-200 w-full max-w-lg p-5 space-y-4">
+      <div class="bg-white rounded-[12px] border border-slate-200 w-full max-w-lg max-h-[90vh] overflow-y-auto p-5 space-y-4">
         <div class="flex items-center justify-between">
           <h3 class="text-[15px] font-bold text-[#0F172A]">Tambah Aktivitas Satker</h3>
           <button @click="showActivityModal = false" class="text-slate-400 hover:text-slate-700"><X class="w-4 h-4" /></button>
         </div>
         <form @submit.prevent="submitNewActivity" class="space-y-3 text-[12px]">
-          <div class="grid grid-cols-2 gap-3">
+          <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
             <div>
               <label class="block font-semibold mb-1">Jenis Aktivitas</label>
               <select v-model="activityForm.jenisAktivitas" class="w-full px-3 py-2 rounded-lg border border-slate-200">
@@ -322,7 +322,7 @@
             <label class="block font-semibold mb-1">Hasil Pertemuan</label>
             <textarea v-model="activityForm.hasilPertemuan" required rows="2" class="w-full px-3 py-2 rounded-lg border border-slate-200" placeholder="Ringkasan hasil pertemuan..."></textarea>
           </div>
-          <div class="grid grid-cols-2 gap-3">
+          <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
             <div>
               <label class="block font-semibold mb-1">Next Action</label>
               <input v-model="activityForm.nextAction" required class="w-full px-3 py-2 rounded-lg border border-slate-200" placeholder="Tindak lanjut berikutnya..." />

@@ -1,10 +1,10 @@
 <template>
-  <div class="flex h-screen w-screen overflow-hidden bg-[#F5F7FB]">
+  <div class="flex h-dvh w-full max-w-full overflow-hidden bg-[#F5F7FB]">
     <MandiriSidebar />
     <div class="flex-1 flex flex-col min-w-0 overflow-hidden">
       <GlobalHeader />
-      <main class="flex-1 overflow-y-auto p-5">
-        <div class="max-w-[1440px] mx-auto">
+      <main class="flex-1 min-w-0 overflow-y-auto overflow-x-hidden p-4 sm:p-5">
+        <div class="w-full max-w-[1600px] mx-auto min-w-0">
           <router-view />
         </div>
       </main>

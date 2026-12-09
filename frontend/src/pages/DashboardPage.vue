@@ -58,9 +58,9 @@
     <!-- 2. Kinerja Produk & 3 Ekosistem Bisnis Utama -->
     <section class="grid grid-cols-1 lg:grid-cols-12 gap-6">
       <!-- 3 Ekosistem Bisnis Utama -->
-      <div class="lg:col-span-7 bg-white rounded-lg border border-slate-200/90 p-5 flex flex-col justify-between">
-        <div>
-          <div class="flex items-center justify-between gap-2 mb-4">
+      <div class="lg:col-span-7 min-w-0 bg-white rounded-lg border border-slate-200/90 p-5 flex flex-col justify-between">
+        <div class="min-w-0">
+          <div class="flex flex-wrap items-center justify-between gap-2 mb-4">
             <h2 class="text-sm font-bold text-[#00254D]">3 Ekosistem Bisnis Utama</h2>
             <span class="text-[11px] text-slate-400">Klik untuk filter Satker & Payroll</span>
           </div>
@@ -71,7 +71,7 @@
               :key="inst.code"
               type="button"
               @click="goToInstitution(inst.code)"
-              class="text-left rounded-xl border border-slate-200/80 hover:border-[#003D79] overflow-hidden shadow-xs transition-all bg-white cursor-pointer flex flex-col justify-between"
+              class="min-w-0 text-left rounded-xl border border-slate-200/80 hover:border-[#003D79] overflow-hidden shadow-xs transition-all bg-white cursor-pointer flex flex-col justify-between"
             >
               <div
                 class="px-4 py-3 text-white flex items-center justify-between gap-2 bg-gradient-to-r"
@@ -121,25 +121,25 @@
                 </dl>
               </div>
 
-              <p class="mt-3 pt-2.5 border-t border-slate-100 text-[11px] font-medium text-slate-600">
+              <p class="px-4 py-2.5 border-t border-slate-100 text-[11px] font-medium text-slate-600">
                 {{ inst.strategyFocus }}
               </p>
             </button>
           </div>
 
           <!-- Bar Chart: 3 Core Satker -->
-          <div class="mt-4 pt-4 border-t border-slate-100">
-            <div class="flex items-center justify-between mb-1">
+          <div class="mt-4 pt-4 border-t border-slate-100 min-w-0">
+            <div class="flex flex-wrap items-center justify-between gap-1 mb-1">
               <p class="text-xs font-bold text-[#003D79]">Perbandingan Payroll per Institusi</p>
               <span class="text-[11px] text-[#64748B]">Payroll Mandiri vs Potensi Bank Lain</span>
             </div>
-            <apexchart type="bar" height="220" :options="coreBarOptions" :series="coreBarSeries" />
+            <apexchart type="bar" width="100%" height="220" :options="coreBarOptions" :series="coreBarSeries" />
           </div>
         </div>
       </div>
 
       <!-- Kinerja PIC Mandiri (di sebelah 3 Ekosistem Bisnis Utama) -->
-      <div class="lg:col-span-5 bg-white rounded-lg border border-slate-200/90 p-5 space-y-3">
+      <div class="lg:col-span-5 min-w-0 bg-white rounded-lg border border-slate-200/90 p-5 space-y-3">
         <div class="flex items-center justify-between">
           <div>
             <h2 class="text-sm font-bold text-[#00254D]">Kinerja PIC Mandiri</h2>
@@ -250,7 +250,7 @@
 
       <div class="grid grid-cols-1 lg:grid-cols-12 gap-6 items-start">
         <!-- Chart & Legend -->
-        <div class="lg:col-span-5 space-y-3">
+        <div class="lg:col-span-5 min-w-0 space-y-3">
           <div class="flex items-center justify-between">
             <p class="text-xs font-semibold text-slate-700">
               {{ selectedService === 'payroll' ? 'Payroll Gaji' : 'Tunjangan Kinerja (Tunkin)' }} — {{ activeCoreLabel }}
@@ -270,9 +270,10 @@
           </div>
 
           <template v-else>
-            <div class="flex justify-center">
+            <div class="flex justify-center min-w-0 overflow-hidden">
               <apexchart
                 type="pie"
+                width="100%"
                 height="220"
                 :options="servicePieOptions"
                 :series="servicePieSeries"
@@ -301,7 +302,7 @@
         </div>
 
         <!-- Satker List & Core Allocation -->
-        <div class="lg:col-span-7 space-y-4">
+        <div class="lg:col-span-7 min-w-0 space-y-4">
           <div class="rounded-lg border border-slate-200/90 overflow-hidden">
             <div class="px-4 py-2.5 bg-slate-50 border-b border-slate-200/80 flex items-center justify-between text-xs">
               <span class="font-semibold text-slate-800">
@@ -522,7 +523,7 @@
 </template>
 
 <script setup>
-import { computed, ref, reactive } from 'vue'
+import { computed, ref, reactive, watch, nextTick } from 'vue'
 import { useRouter } from 'vue-router'
 import {
   Target, Users, Wallet, BarChart3, Landmark, Lightbulb, CheckCircle2, ClipboardList, HandCoins, X,
@@ -597,6 +598,13 @@ const ksmAvgBadeJuta = computed(() => {
 })
 
 const activeTab = ref('layanan')
+
+watch(activeTab, async (tab) => {
+  if (tab === 'layanan') {
+    await nextTick()
+    window.dispatchEvent(new Event('resize'))
+  }
+})
 
 const ksmSisaPegawai = computed(() =>
   Math.max(0, (cbm.existingPayroll || 0) - (ksmSim.pegawaiBooked || 0))
